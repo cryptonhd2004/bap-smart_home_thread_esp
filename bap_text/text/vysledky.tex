@@ -116,6 +116,44 @@ Koncový bod & Veličina & Zdroj \\
 \end{tabular}
 \end{table}
 
+\subsubsection{Výsledná konfigurace}
+\label{sec:teplomer-konfigurace}
+
+Výsledné zařízení používá samostatnou konfiguraci, která na rozdíl od
+testovací obsahuje jen čidlo SHT40. Čip ESP32-C6 pracuje jako plnohodnotné
+zařízení Thread (FTD), které může být povýšeno na směrovač~\cite{esphome-openthread}.
+Čidlo je připojeno ke sběrnici I2C na vývodech \texttt{GPIO21} (SDA) a
+\texttt{GPIO22} (SCL), tedy na pinech D3 a D4 modulu XIAO. V~testovací
+konfiguraci byly použity vývody \texttt{GPIO22} a \texttt{GPIO23}, protože čidla
+byla zapojena na nepájivém poli. Čidlo má adresu \texttt{0x44}, přesnost
+nastavenou na \texttt{High} a čte se každých 10~s. Každá veličina je v~Matteru
+publikována na samostatném koncovém bodě (tab.~\ref{tab:teplomer-endpointy}).
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Koncové body výsledné konfigurace teploměru}
+\label{tab:teplomer-endpointy}
+\begin{tabular}{rll}
+\hline
+Koncový bod & Veličina & Zdroj \\
+\hline
+1 & Teplota & SHT40 \\
+2 & Relativní vlhkost & SHT40 \\
+\hline
+\end{tabular}
+\end{table}
+
+Tlačítko BOOT (\texttt{GPIO9}) slouží k~obnovení továrního nastavení Matteru:
+podržení po dobu 5 až 30~s spustí factory reset, kratší stisk nic nedělá.
+Párovací kód se po spuštění zobrazí v~logu a je dostupný i~z~textového čidla
+komponenty \texttt{matter}~\cite{esphome-matter}. Nastavení Thread sítě je součástí
+konfigurace, takže zařízení nevyužívá komisionování přes BLE~\cite{esphome-matter}.
+Zařízení používá testovací identifikátory výrobce a produktu (0xFFF1 a 0x8000).
+[todo: ověřit v~Home Assistantu zobrazení obou entit a porovnat hodnoty s~referenčním čidlem]
+[todo: zdůvodnit volbu čidla SHT40 pro výsledné zařízení (přesnost, rozlišení, odběr podle~\cite{sensirion-sht4x})]
+
+
 \subsection{Chytré světlo}
 
 \subsubsection{Výběr světelného prvku}
@@ -166,7 +204,7 @@ celkového proudu, při jehož překročení jsou hodnoty všech pixelů zmenše
 o~stejný poměr~\cite{esphome-light}. Mez byla nastavena na 2\,500~mA, čímž
 zůstává rezerva pro mikrokontrolér a toleranci zdroje. Při této mezi je
 největší dosažitelný jas plně bílé barvy asi 32~\% podle odhadu nástroje
-ESPHome a 22~\% při odběru 60~mA na diodu. [todo: naměřený odběr]
+ESPHome a 22~\% při odběru 60~mA na diodu. 
 
 \subsubsection{Firmware}
 
@@ -176,9 +214,521 @@ používají clustery On/Off (0x0006), Level Control (0x0008) a Color Control
 (0x0300)~\cite{csa-matter}. Diody jsou buzeny periferií RMT čipu ESP32-C6
 z~pinu GPIO18. Zařízení pracuje jako plnohodnotné zařízení Thread (FTD)
 a v~síti vykonává roli směrovače~\cite{esphome-openthread}.
+
+\subsubsection{Konfigurace firmwaru}
+\label{sec:svetlo-konfigurace}
+
+Konfigurace světla je zapsána v~souboru YAML pro nástroj ESPHome s~externí
+komponentou \texttt{esphome-matter}~\cite{esphome-matter}. Počet diod
+(185) a mez proudu (2\,500~mA) jsou uloženy jako proměnné na začátku souboru,
+takže je lze změnit na jednom místě. Diody WS2812B jsou buzeny periferií RMT na
+vývodu \texttt{GPIO18} s~pořadím barev GRB, přechody mezi stavy trvají 250~ms.
+Nástroj ESPHome odhaduje odběr podle barev a jasu pixelů a omezuje celkový
+proud~\cite{esphome-light}. Parametry odhadu jsou v~tabulce~\ref{tab:svetlo-odhad}.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Parametry odhadu odběru diody WS2812B v~konfiguraci}
+\label{tab:svetlo-odhad}
+\begin{tabular}{lr}
+\hline
+Parametr & Hodnota \\
+\hline
+Odběr červené složky & 16,0~mA \\
+Odběr zelené složky & 11,0~mA \\
+Odběr modré složky & 15,0~mA \\
+Klidový odběr diody & 0,5~mA \\
+Mez celkového proudu & 2\,500~mA \\
+\hline
+\end{tabular}
+\end{table}
+
+Při plném jasu bílé barvy odhad udává pro jednu diodu
+$16 + 11 + 15 + 0{,}5 = 42{,}5\ \mathrm{mA}$, pro 185 diod tedy
+$185 \cdot 42{,}5 = 7\,862{,}5\ \mathrm{mA}$. Při mezi 2\,500~mA se jas bílé
+barvy omezí na
+\begin{equation}
+  \frac{2\,500}{7\,862{,}5} \approx 0{,}318,
+\end{equation}
+tedy přibližně 32~\%, což odpovídá hodnotě uvedené v~kapitole o~omezení odběru.
+Při zjednodušeném odhadu 60~mA na diodu vychází
+$185 \cdot 60 = 11\,100\ \mathrm{mA}$ a omezení na přibližně 22,5~\%.
+
+Světlo je v~Matteru publikováno na koncovém bodě 1 jako Extended Color Light.
+Na koncovém bodě 2 je publikován odhadovaný odběr LED, který se počítá
+každých 10~s a je předáván přes cluster Flow Measurement. Pro takový údaj
+neexistuje v~komponentě specializovaný typ, a proto je cluster použit jen
+jako nosič hodnoty. [todo: ověřit zobrazení a jednotky v~Home Assistantu a případně tuto entitu vypustit]
+Tlačítko BOOT (\texttt{GPIO9}) provede factory reset Matteru po podržení po dobu
+3~s. Konfigurace dále obsahuje tlačítko pro restart, vypnuté tlačítko pro
+factory reset a textové čidlo s~párovacím kódem. Zařízení pracuje jako FTD a
+používá testovací identifikátory výrobce (0xFFF1) a produktu (0x8001).
+[todo: doplnit výsledky ověření v~Home Assistantu (zapnutí, jas, barva, přechody) a změřený odběr podle poznámky v~kapitole o~omezení odběru]
+
+
 \subsection{Bateriový vypínač}
+\label{sec:vypinac}
+
+Vypínač je napájen z~akumulátoru, a proto je navržen s~důrazem na nízkou
+spotřebu. Obsahuje dvě tlačítka, z~nichž každé je v~Matteru publikováno jako
+samostatný koncový bod, a koncový bod se stavem baterie. V~síti Thread pracuje
+jako minimální zařízení (MTD) v~roli spícího koncového zařízení (SED), takže
+se zapíná jen na krátká okna, ve kterých se dotazuje rodičovského
+směrovače~\cite{openthread-roles}.
+
+\subsubsection{Volba softwarové platformy}
+\label{sec:vypinac-platforma}
+
+Funkční prototyp vypínače byl nejprve vytvořen v~nástroji ESPHome s~externí
+komponentou \texttt{esphome-matter}~\cite{esphome-matter}. Tlačítka byla do
+Home Assistantu zavedena jako Matter zařízení typu Generic Switch a prototyp
+tak ověřil správnost zapojení i princip komunikace přes síť Thread. Pro
+bateriový provoz se však tato platforma ukázala jako nevhodná. Komponenta
+\texttt{openthread} sice umožňuje nastavením \texttt{poll\_period} vypnout
+přijímač rádia mezi dotazy na rodiče~\cite{esphome-openthread}, nepodporuje
+však automatický light sleep procesoru. Pokus o~jeho zapnutí na modulu
+XIAO ESP32-C6 podle veřejně dostupné zprávy vedl k~pádu v~idle hooku operačního
+systému FreeRTOS zhruba 30~s po aktivaci~\cite{esphome-issue-19094}. Stejná zpráva
+uvádí naměřený odběr přibližně 64~mA při \texttt{poll\_period} 0 a přibližně
+36~mA při 60~s s~nejistotou kolem 10~\%, přičemž zbylých 36~mA odpovídá
+procesoru, který nikdy nespí~\cite{esphome-issue-19094}. Pro akumulátor 400~mAh
+by to znamenalo
+\begin{equation}
+  T = \frac{C}{I} = \frac{400\ \mathrm{mAh}}{36\ \mathrm{mA}} \approx 11\ \mathrm{h}.
+\end{equation}
+Jde o~výpočet z~hodnot uvedených v~\cite{esphome-issue-19094}, nikoli o~vlastní
+měření.
+
+Z~tohoto důvodu byl firmware vypínače vytvořen v~rámci ESP-IDF s~balíkem
+ESP-Matter~\cite{espressif-esp-matter}, který podporuje roli MTD, Matter
+zařízení typu ICD (Intermittently Connected Device) a automatický light sleep.
+ESP-IDF rozlišuje light sleep a deep sleep, které se liší rozsahem odpojení
+čipu a způsobem probuzení~\cite{espressif-sleep-modes}. Zařízení, které musí
+zůstat členem sítě Thread a po stisku tlačítka okamžitě odeslat událost, proto
+využívá light sleep. Čidlo teploty a světlo zůstávají v~nástroji ESPHome, kde
+nejsou nároky na spotřebu rozhodující.
+
+Jako výchozí bod byl použit příklad \texttt{icd\_app} z~repozitáře
+ESP-Matter, určený pro čipy ESP32-H2 a ESP32-C6~\cite{espressif-icd-app}.
+Nezávislé měření tohoto příkladu na modulu XIAO ESP32-C6 uvádí odběr
+přibližně 50~\textmu A v~obdobích spánku, ale průměrný odběr za jednu minutu
+bez interakce činil přibližně 231~\textmu A kvůli pravidelným proudovým
+špičkám o~velikosti kolem 2~mA~\cite{mcguinness-c6-power}. Hodnota 50~\textmu A
+tedy neodpovídá průměrnému klidovému odběru.
+
+\subsubsection{Zapojení}
+\label{sec:vypinac-zapojeni}
+
+Vypínač je postaven na modulu XIAO ESP32-C6 a napájen jednočlánkovým
+akumulátorem Li-Po (3,0 až 4,2~V, jmenovité napětí 3,7~V, kapacita 400~mAh).
+Zdrojem probuzení z~light sleepu při vypnuté periferní doméně lze na ESP32-C6
+použít jen piny LP/RTC \texttt{GPIO0} až \texttt{GPIO7}. Obě tlačítka jsou
+proto připojena na \texttt{GPIO1} a \texttt{GPIO2}. Zapojení vývodů shrnuje
+tabulka~\ref{tab:vypinac-piny}.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Zapojení vývodů vypínače}
+\label{tab:vypinac-piny}
+\begin{tabular}{llll}
+\hline
+Funkce & Pin XIAO & GPIO & Poznámka \\
+\hline
+Tlačítko SW1 & D1 & \texttt{GPIO1} & spíná 3,3~V, aktivní HIGH \\
+Tlačítko SW2 & D2 & \texttt{GPIO2} & shodné zapojení \\
+Měření baterie & D0 & \texttt{GPIO0} & dělič 2$\times$1~M$\Omega$, 100~nF \\
+Spínání děliče & D3 & \texttt{GPIO21} & osazeno, nevyužito (JP1 uzavřena) \\
+Tlačítko BOOT & -- & \texttt{GPIO9} & aktivní LOW, factory reset \\
+Uživatelská LED & -- & \texttt{GPIO15} & aktivní LOW \\
+\hline
+\end{tabular}
+\end{table}
+
+Tlačítka spínají napětí 3,3~V a každé má pull-down rezistor 100~k$\Omega$,
+sériový rezistor 1~k$\Omega$ a filtrační kondenzátor 100~nF. Při sepnutém
+tlačítku teče pull-downem proud $3{,}3\,\mathrm{V}/100\,\mathrm{k}\Omega = 33\ \mu\mathrm{A}$,
+ale jen po dobu stisku. Časová konstanta filtru při rozepnutí
+tlačítka je přibližně $(100\,\mathrm{k}\Omega + 1\,\mathrm{k}\Omega)\cdot 100\,\mathrm{nF}
+\approx 10\,\mathrm{ms}$, což doplňuje programové potlačení zákmitů
+(kap.~\ref{sec:vypinac-firmware}).
+
+Napětí baterie se měří přes dělič z~rezistorů R1 = R2 = 1~M$\Omega$ s~kondenzátorem
+C1 = 100~nF na vstupu \texttt{GPIO0} (\texttt{ADC1\_CH0}). Výsledné napětí baterie
+je dvojnásobkem napětí na vstupu ADC. Dělič trvale odebírá při 3,8~V přibližně
+1,9~\textmu A. Kondenzátor C1 udržuje napětí na vstupu ADC při vysoké výstupní
+impedanci děliče. Na desce je osazeno i~spínání spodní větve děliče
+tranzistorem BSS138 s~rezistorem R3 100~k$\Omega$, určené pro řízení
+z~\texttt{GPIO21}. Propojka JP1 však zůstala uzavřena (nepřerušena) a
+\texttt{GPIO21} není ve firmwaru ovládán, takže je dělič trvale připojen
+k~zemi. Rozpojením JP1 a vypnutím BSS138 by se totiž na vstup \texttt{GPIO0}
+mohlo přes horní rezistor 1~M$\Omega$ dostat až plné napětí baterie, tedy
+4,2~V, které překračuje dovolený rozsah vstupu ADC. Úspora přibližně
+1,9~\textmu A, kterou by spínání přineslo, toto riziko nevyvažuje.
+
+\subsubsection{Vývojové prostředí}
+
+Firmware byl vyvíjen na systému Ubuntu 24.04 LTS. Použité verze nástrojů
+shrnuje tabulka~\ref{tab:vypinac-verze}. Verze ESP-IDF byla zvolena podle
+souboru \texttt{README.md} větve \texttt{release/v1.6} balíku ESP-Matter.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Verze použitých nástrojů}
+\label{tab:vypinac-verze}
+\begin{tabular}{ll}
+\hline
+Komponenta & Verze / revize \\
+\hline
+ESP-IDF & v5.5.5 (\texttt{b774170f}) \\
+ESP-Matter & větev \texttt{release/v1.6} (\texttt{747f11e}) \\
+connectedhomeip & \texttt{75902a0c} \\
+Překladač & \texttt{riscv32-esp-elf-gcc} 14.2.0 \\
+CMake / Ninja / ccache & 3.30.2 / 1.12.1 / 4.9.1 \\
+esptool & 4.14.0 \\
+Komponenta tlačítek & \texttt{espressif/button} 4.2.3 \\
+\hline
+\end{tabular}
+\end{table}
+
+Nejprve byl sestaven a nahrán nezměněný příklad \texttt{icd\_app}. V~logu byly
+ověřeny aktivní light sleep, role OpenThread Sleepy End Device a úspěšné
+spárování s~Home Assistantem přes BLE a hraniční směrovač.
+
+\subsubsection{Firmware}
+\label{sec:vypinac-firmware}
+
+Firmware je rozdělen na moduly pro inicializaci a správu napájení, datový
+model Matter, obsluhu tlačítek, tlačítko BOOT a měření baterie. Všechny
+piny, prahy a časové konstanty jsou v~jednom konfiguračním souboru.
+Identifikační řetězce zařízení v~clusteru Basic Information (0x0028) jsou
+přepsány vlastní hlavičkou (výrobce, název produktu a verze hardwaru).
+Testovací identifikátory výrobce a produktu (0xFFF1 a 0x8000) zůstaly
+zachovány, protože jsou svázány s~vestavěným testovacím certifikátem
+zařízení.
+
+\paragraph{Datový model.} Zařízení používá čtyři dynamické koncové body
+(tab.~\ref{tab:vypinac-endpointy}).
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Koncové body vypínače}
+\label{tab:vypinac-endpointy}
+\begin{tabular}{rlll}
+\hline
+Koncový bod & Typ zařízení & Cluster & Poznámka \\
+\hline
+0 & Root Node & Basic Information, ICD Management & systémové clustery \\
+1 & Generic Switch (0x000F) & Switch (0x003B) & štítek Left \\
+2 & Generic Switch (0x000F) & Switch (0x003B) & štítek Right \\
+3 & Power Source (0x0011) & Power Source (0x002F) & funkce Battery \\
+\hline
+\end{tabular}
+\end{table}
+
+Tlačítka používají funkce \texttt{MomentarySwitch} a
+\texttt{MomentarySwitchRelease}. Při stisku se nastaví atribut
+\texttt{CurrentPosition} na 1, odešle se událost \texttt{InitialPress} a
+zařízení je notifikací ICD okamžitě převedeno do aktivního okna. Při
+uvolnění se nastaví \texttt{CurrentPosition} na 0 a odešle se událost
+\texttt{ShortRelease}. Volání Matter stacku z~obslužných funkcí tlačítek jsou
+řazena na vlákno CHIP. Princip mapování událostí odpovídá příkladu
+\texttt{generic\_switch}~\cite{espressif-generic-switch}. Aby Home Assistant
+dvě sourozenecká tlačítka rozlišil, je v~clusteru Descriptor obou koncových
+bodů zapnuta funkce TagList se štítky Left a Right ze jmenného prostoru Common
+Position.
+
+Koncový bod baterie používá funkci \texttt{Battery} bez \texttt{Rechargeable},
+protože modul neposkytuje digitální signál o~stavu nabíjení. Volitelné atributy
+\texttt{BatVoltage} (v~mV) a \texttt{BatPercentRemaining} (v~půlprocentech,
+0 až 200) jsou vytvořeny explicitně a do prvního platného měření mají hodnotu
+\texttt{null}.
+
+\paragraph{Obsluha tlačítek.} Tlačítka obsluhuje komponenta
+\texttt{espressif/button} 4.2.3 s~aktivní úrovní HIGH a vypnutými interními
+pull rezistory, protože deska obsahuje externí pull-down rezistory. Programové
+potlačení zákmitů činí 20~ms ($4\times 5$~ms) a doplňuje hardwarový filtr RC.
+Při přechodu na tuto verzi komponenty byly při analýze zdrojového kódu
+zjištěny dvě skutečnosti. Konfigurační symbol pro úsporný režim použitý v~příkladu
+\texttt{icd\_app} již neexistuje a nastavení se přesunulo do konfigurační
+struktury komponenty. Při probuzení z~light sleepu se navíc zakáže probuzení
+EXT1, ale při návratu do spánku se znovu nepovolí, takže by se zařízení po
+prvním stisku podruhé neprobudilo. Řešením je vlastní funkce registrovaná
+přes rozhraní komponenty, která po každém návratu tlačítek do klidu probuzení
+na \texttt{GPIO1} a \texttt{GPIO2} (vysoká úroveň) znovu povolí.
+
+
+\paragraph{Obnovení továrního nastavení.} Pin \texttt{GPIO9} není pinem LP/RTC a
+nelze jej použít k~probuzení. Kdyby se tlačítko BOOT obsluhovalo stejnou
+knihovnou jako ostatní tlačítka, trvale by běžel její skenovací časovač a
+zhoršil by spotřebu ve spánku. Proto je tlačítko BOOT obsluhováno přerušením
+při nízké úrovni, které spustí 100ms časovač jen po dobu držení tlačítka.
+Podržení po dobu 5 až 15~s rozsvítí LED a po uvolnění se provede factory
+reset. Kratší stisk ani podržení delší než 15~s (ochrana proti zaseknutí
+tlačítka) reset nespustí. 
+\paragraph{Měření baterie.} Napětí se čte ovladačem \texttt{adc\_oneshot}
+s~útlumem 12~dB, tovární kalibrací z~paměti eFuse a průměrem ze 16~vzorků.
+Jednotka ADC se vytváří jen na dobu měření (řádově 1~ms) a poté se uvolňuje,
+aby nebránila light sleepu. Měření probíhá 2~s po startu a poté každých 15~minut.
+Napětí do 1\,000~mV se interpretuje jako nepřipojená baterie a atributy se
+nezapisují. Atributy se zapisují při prvním platném měření, při změně o~alespoň
+20~mV nebo o~1~\%, při změně stavu \texttt{BatChargeLevel} a po 15~minutách.
+Prahy tohoto stavu jsou v~tabulce~\ref{tab:vypinac-prahy}. Procenta se vypočtou
+lineární interpolací mezi body klidové vybíjecí křivky jednočlánkového Li-Po
+akumulátoru (tab.~\ref{tab:vypinac-krivka}).
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Prahy atributu \texttt{BatChargeLevel}}
+\label{tab:vypinac-prahy}
+\begin{tabular}{ll}
+\hline
+Napětí baterie & Stav \\
+\hline
+nad 3\,600~mV & OK (0) \\
+3\,300 až 3\,600~mV & Warning (1) \\
+pod 3\,300~mV & Critical (2) \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Vybíjecí křivka Li-Po akumulátoru použitá pro výpočet stavu nabití}
+\label{tab:vypinac-krivka}
+\begin{tabular}{lrrrrrrrr}
+\hline
+$U$ [V] & 3,30 & 3,40 & 3,50 & 3,60 & 3,65 & 3,70 & 3,75 & 3,80 \\
+SoC [\%] & 0 & 5 & 10 & 15 & 20 & 30 & 40 & 50 \\
+\hline
+$U$ [V] & 3,85 & 3,90 & 3,95 & 4,00 & 4,05 & 4,10 & 4,15 & 4,20 \\
+SoC [\%] & 60 & 70 & 75 & 80 & 85 & 90 & 95 & 100 \\
+\hline
+\end{tabular}
+\end{table}
+
+Křivka platí pro klidové napětí článku. Při nabíjení z~USB je napětí na svorkách
+vyšší než klidové, a proto jsou procenta jen orientační.
+
+\subsubsection{Optimalizace spotřeby}
+\label{sec:vypinac-spotreba}
+
+Konfigurace je rozdělena do vrstvených souborů \texttt{sdkconfig.defaults*}.
+Základní profil (SIT, úroveň logování WARN) nastavuje roli MTD, light sleep
+s~vypínáním flash paměti a periferií a vypnuté IPv4 (výpis~\ref{lst:vypinac-sdkconfig}).
+Další profily přidávají režim LIT, vypnutí konzole a logů pro měření a
+ladicí sestavení. Při přepínání profilů je nutné před sestavením smazat soubor
+\texttt{sdkconfig}, jinak se nové výchozí hodnoty na již nastavené symboly
+neuplatní.
+
+\begin{lstlisting}[language={},caption={Klíčové volby základního profilu (výběr)},label={lst:vypinac-sdkconfig}]
+CONFIG_OPENTHREAD_MTD=y
+CONFIG_IEEE802154_SLEEP_ENABLE=y
+CONFIG_PM_ENABLE=y
+CONFIG_PM_POWER_DOWN_PERIPHERAL_IN_LIGHT_SLEEP=y
+CONFIG_ESP_SLEEP_POWER_DOWN_FLASH=y
+CONFIG_FREERTOS_USE_TICKLESS_IDLE=y
+CONFIG_LWIP_IPV4=n
+CONFIG_ENABLE_ICD_SERVER=y
+\end{lstlisting}
+
+Vypnutí IPv4 v~lwIP je pro ESP32-C6 významné. Veřejně hlášený problém uvádí,
+že Thread ICD se kvůli cyklickým časovačům lwIP probouzí každou sekundu a
+odběr tím vzroste na přibližně 290~\textmu A~\cite{espressif-issue-1823}. Profil
+pro měření navíc vypíná konzoli a logy, protože připojený hostitel
+USB-Serial/JTAG brání plnému light sleepu.
+
+Příklad \texttt{icd\_app} je ve výchozím stavu konfigurován jako SIT a lze jej
+přepnout na LIT. Podle dokumentace příkladu se LIT ICD chová jako SIT, dokud
+nemá alespoň jednu registraci klienta v~clusteru ICD
+Management~\cite{espressif-icd-app}. Parametry obou režimů shrnuje
+tabulka~\ref{tab:vypinac-icd}. Prodloužení intervalu pomalého dotazování
+ovlivňuje jen latenci zpráv přicházejících od ovladače. Události po stisku
+tlačítka jsou odesílány hned, protože se zařízení probudí samo.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Parametry ICD v~režimech SIT a LIT~\cite{espressif-icd-app}}
+\label{tab:vypinac-icd}
+\begin{tabular}{lrr}
+\hline
+Parametr & SIT & LIT \\
+\hline
+Fast Polling Interval & 500~ms & 500~ms \\
+Slow Polling Interval & 5\,000~ms & 20\,000~ms \\
+Active Mode Duration & 1\,000~ms & 1\,000~ms \\
+Active Mode Threshold & 1\,000~ms & 5\,000~ms \\
+Idle Mode Duration & 60~s & 600~s \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsubsection{Paměťová náročnost}
+
+Velikosti sestavených obrazů porovnává tabulka~\ref{tab:vypinac-velikost}.
+Oddíl OTA má velikost 1\,920~KiB (1\,966\,080~B).
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Velikost firmwaru a obsazení paměti}
+\label{tab:vypinac-velikost}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrr}
+\hline
+Varianta & \texttt{.bin} [B] & Volno v~OTA [\%] & Flash Code [B] & DIRAM [B] \\
+\hline
+\texttt{icd\_app} (SIT, INFO) & 1\,617\,024 & 18 & 1\,498\,158 & 197\,568 (43,70~\%) \\
+vypínač v1.0 (SIT, WARN) & 1\,567\,888 & 20 & 1\,449\,016 & 198\,752 (43,96~\%) \\
+vypínač v1.1 (LIT, bez logů) & 1\,391\,024 & 29 & 1\,280\,920 & 191\,194 (42,29~\%) \\
+\hline
+\end{tabular}%
+}
+\end{table}
+
+Vypnutí logovacích řetězců a konzole zmenšilo obraz (v1.0 $\rightarrow$ v1.1) o~176\,864~B
+a obsazení DIRAM o~7\,558~B.
+
+\subsubsection{Ověření v~Home Assistantu}
+
+Zařízení bylo ověřeno v~domácí síti Thread s~Home Assistantem a hraničním
+směrovačem OpenThread~\cite{ha-thread,ha-matter}. Po spárování přes BLE
+byly vytvořeny entity Tlačítko (1) a Tlačítko (2), stav baterie, procenta,
+napětí baterie a dvě entity Identifikovat. Stisk i uvolnění obou tlačítek se
+v~Aktivitě zobrazily ve stejné sekundě. Aktualizace firmwaru na verzi 1.1 byla
+nahrána bez smazání flash a zařízení se znovu připojilo bez nového párování.
+Fyzické tlačítko bylo dále použito v~automatizaci pro ovládání a plynulé
+stmívání svítidla: krátký stisk (kratší než 0,45~s) zapíná a vypíná,
+podržení postupně mění jas do uvolnění.
+
+Dlouhodobý test probíhal na akumulátoru 400~mAh bez USB v~konfiguraci LIT
+a bez konzole od 26.~11.~2026 20:00 UTC do 30.~11.~2026 21:05 UTC (97~hodin).
+Údaje jsou z~historie Home Assistantu (tab.~\ref{tab:vypinac-test}).
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Průběh napětí baterie během 97hodinového testu}
+\label{tab:vypinac-test}
+\begin{tabular}{lrr}
+\hline
+Okamžik & Napětí [V] & Stav nabití [\%] \\
+\hline
+Počátek (po odpojení od nabíječky) & 4,142 & 94 \\
+28.~11.~08:30 UTC (po relaxaci článku) & 4,062 & 86 \\
+30.~11.~21:05 UTC (konec testu) & 4,024 & 82 \\
+\hline
+\end{tabular}
+\end{table}
+
+Za posledních zhruba 60~hodin napětí kleslo o~38~mV, tedy o~4~procentní body
+podle křivky z~tabulky~\ref{tab:vypinac-krivka}. Úbytek 1,0 až 1,6~\% kapacity
+400~mAh za den odpovídá přibližně 170 až 270~\textmu A průměrného odběru.
+Jde jen o~orientační odhad, protože stav nabití je odvozen z~klidového napětí a
+nikoli z~integrace proudu a závisí na teplotě, zatížení a relaxaci článku.
+Nezávislé měření příkladu \texttt{icd\_app} uvádí průměr kolem
+231~\textmu A~\cite{mcguinness-c6-power}, což je ve stejném řádu.
+
 
 \section{Návrh scémat}
 \subsection{Návrh čidla teploty}
+\label{sec:schema-teplomer}
+
+Deska teploměru je jednoduchá: obsahuje modul XIAO ESP32-C6, dvouřadou
+zásuvku J1 (2$\times$2, rozteč 2,54~mm) pro modul s~čidlem SHT40, dva
+rezistory R1 a R2 v~pouzdru 0805, dva testovací body a čtyři montážní otvory
+spojené se zemí. Napájení zajišťuje konektor USB-C modulu XIAO. Vývod 5~V
+modulu není na desce dále využit. Zapojení vývodů shrnuje
+tabulka~\ref{tab:teplomer-piny}.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Zapojení konektoru J1 a vývodů modulu na desce teploměru}
+\label{tab:teplomer-piny}
+\begin{tabular}{lll}
+\hline
+Signál & Vývod XIAO & Spojeno s \\
+\hline
+SCL & D4 (\texttt{GPIO22}) & J1 pin 1, R1 \\
+SDA & D3 (\texttt{GPIO21}) & J1 pin 2, R2 \\
+3,3~V & 3V3 & J1 pin 3, R1, R2, testovací bod TP1 \\
+GND & GND & J1 pin 4, testovací bod TP2 \\
+\hline
+\end{tabular}
+\end{table}
+
+Rezistory R1 a R2 jsou pull-up rezistory vedení SCL a SDA k~napětí 3,3~V.
+Sběrnice I2C je zapojena s~otevřeným kolektorem, takže bez pull-up
+rezistorů by na vedeních nebyla logická jednička. Modul s~čidlem tak
+nemusí obsahovat vlastní pull-up rezistory. [todo: doplnit hodnoty R1 a R2 (v~BOM je uvedeno jen „R") a zdroj k~volbě pull-up rezistorů]
+Ostatní vývody modulu jsou nezapojeny.
+
 \subsection{Návrh chytrého světla}
+\label{sec:schema-svetlo}
+
+Schéma světla obsahuje modul XIAO ESP32-C6, šestipinovou zásuvku J1 pro desku
+s~konektorem USB-C, tříkolíkový konektor J2 pro LED pásek, převodník úrovní
+s~tranzistorem Q1 (BSS138) a rezistory R1 a R2 (10~k$\Omega$), dva elektrolytické
+kondenzátory C1 a C2 (470~\textmu F), tři testovací body a čtyři montážní
+otvory spojené se zemí. Zapojení uvádí tabulka~\ref{tab:svetlo-piny}.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Zapojení konektorů a signálů desky světla}
+\label{tab:svetlo-piny}
+\begin{tabular}{lll}
+\hline
+Signál & Konektor / vývod & Poznámka \\
+\hline
+5~V & J1 pin 1, J2 pin 1, vývod 5V modulu & C1, testovací bod TP1 \\
+GND & J1 pin 2, J2 pin 3, GND modulu & testovací bod TP3 \\
+Data LED (3,3~V) & D10 (\texttt{GPIO18}) & strana 3,3~V převodníku \\
+Data LED (5~V) & J2 pin 2 & strana 5~V převodníku \\
+3,3~V & vývod 3V3 modulu & C2, testovací bod TP2 \\
+\hline
+\end{tabular}
+\end{table}
+
+Piny 3 až 6 zásuvky J1 jsou nezapojeny. Ostatní vývody modulu XIAO kromě
+\texttt{GPIO18} jsou rovněž nezapojeny. Napětí 5~V je z~konektoru J1 přivedeno
+paralelně na modul a na LED pásek, takže proud pásku neprochází napájecími
+obvody modulu.
+
+Převodník úrovní z~tranzistoru BSS138 a dvou pull-up rezistorů má hradlo
+připojeno k~napětí 3,3~V, zdroj k~datovému vodiči na straně mikrokontroléru
+a kolektor (drain) k~datovému vodiči pásku. Pokud mikrokontrolér vysílá
+logickou nulu, je napětí hradlo--zdroj rovno 3,3~V, tranzistor vede a stahuje
+datový vodič pásku k~zemi. Při logické jedničce je tranzistor uzavřen a
+rezistor R2 vytahuje vodič pásku na 5~V, zatímco R1 drží stranu mikrokontroléru
+na 3,3~V. Díky tomu dosahuje datový vstup LED hodnoty požadované výrobcem
+(nejméně $0{,}7\,V_{DD}$)~\cite{worldsemi-ws2812b}. Kondenzátor C1 stabilizuje napětí
+5~V při skokových změnách odběru pásku~\cite{wled-wiring,adafruit-neopixel} a C2 stejné
+kapacity je zapojen ve větvi 3,3~V. [todo: doplnit zdroj k~zapojení převodníku úrovní s~BSS138]
+
 \subsection{Návrh vypínače}
+Schéma vypínače (verze z~5.~11.~2026) obsahuje modul XIAO ESP32-C6, konektor
+pro akumulátor a konektor na pájecí plošky BAT+ a BAT- modulu, dvě tlačítka SW1
+a SW2, dělič napětí baterie s~R1, R2 a C1 a spínání děliče tranzistorem Q1
+(BSS138) s~rezistorem R3 a pájecí propojkou JP1. Hodnoty a zapojení vývodů
+jsou uvedeny v~tabulce~\ref{tab:vypinac-piny}. Jednotlivé bloky mají tyto úkoly:
+\begin{itemize}
+  \item tlačítka spínají 3,3~V, takže při stisku je na vstupu logická
+  jednička. Pull-down 100~k$\Omega$ drží vstup v~klidu na nule a odběr při
+  stisku je asi 33~\textmu A. Sériový rezistor 1~k$\Omega$ s~kondenzátorem
+  100~nF tvoří filtr a omezuje špičky na vstupu,
+  \item dělič 2$\times$1~M$\Omega$ s~kondenzátorem 100~nF zmenšuje napětí
+  baterie na polovinu a zároveň jeho odběr zůstává při 4,2~V pod 2,1~\textmu A,
+  \item propojka JP1 (uzavřená) trvale připojuje spodní větev děliče k~zemi,
+  i~když jsou Q1 a R3 osazeny a \texttt{GPIO21} není ve firmwaru řízen.
+  Rozpojení JP1 při vypnutém Q1 by mohlo přivést na vstup ADC až napětí baterie.
+\end{itemize}
+Modul XIAO obsahuje nabíjecí obvod akumulátoru, takže na desce není další
+ochranný ani nabíjecí obvod.

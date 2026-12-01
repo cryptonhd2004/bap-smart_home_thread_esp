@@ -1,0 +1,6 @@
+# Profil bez konzole a logu pro mereni spotreby bez USB
+# Pouziti: idf.py -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.defaults.measure" build
+CONFIG_ESP_CONSOLE_NONE=y
+CONFIG_ESP_CONSOLE_SECONDARY_NONE=y
+CONFIG_LOG_DEFAULT_LEVEL_NONE=y
+CONFIG_OPENTHREAD_LOG_LEVEL_NONE=y

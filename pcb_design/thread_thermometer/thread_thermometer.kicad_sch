@@ -1904,7 +1904,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "R"
+		(property "Value" "4,7k"
 			(at 50.8 87.6299 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2379,7 +2379,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "R"
+		(property "Value" "4,7k"
 			(at 60.96 87.6299 0)
 			(show_name no)
 			(do_not_autoplace no)

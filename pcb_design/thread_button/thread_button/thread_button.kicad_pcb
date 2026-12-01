@@ -376,7 +376,7 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "Unpolarized capacitor"
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -399,6 +399,7 @@
 				)
 			)
 		)
+		(property ki_fp_filters "C_*")
 		(path "/e47aceb7-9ef6-4347-8fbf-993eebf166db")
 		(sheetname "/")
 		(sheetfile "thread_button.kicad_sch")
@@ -1035,7 +1036,7 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "Resistor"
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -1058,6 +1059,7 @@
 				)
 			)
 		)
+		(property ki_fp_filters "R_*")
 		(path "/618b1296-16b2-45c2-aecc-98f48f506330")
 		(sheetname "/")
 		(sheetfile "thread_button.kicad_sch")
@@ -1314,7 +1316,7 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "Resistor"
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -1337,6 +1339,7 @@
 				)
 			)
 		)
+		(property ki_fp_filters "R_*")
 		(path "/f73d2f12-be9e-4699-a22f-79561924d886")
 		(sheetname "/")
 		(sheetfile "thread_button.kicad_sch")
@@ -1473,7 +1476,7 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "Solder Jumper, 2-pole, closed/bridged"
 			(at 0 0 270)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -1486,7 +1489,8 @@
 				)
 			)
 		)
-		(path "/86df37bd-ca53-4a78-94df-04a059856a6b")
+		(property ki_fp_filters "SolderJumper*Bridged*")
+		(path "/25ded961-8cfa-426e-80ef-e71bb6a693b4")
 		(sheetname "/")
 		(sheetfile "thread_button.kicad_sch")
 		(units
@@ -1496,7 +1500,7 @@
 			)
 		)
 		(zone_connect 1)
-		(attr allow_soldermask_bridges)
+		(attr exclude_from_bom allow_soldermask_bridges)
 		(net_tie_pad_groups "1, 2")
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_poly
@@ -1650,7 +1654,8 @@
 			(at -0.65 0 270)
 			(size 1 0.5)
 			(layers "F.Cu" "F.Mask")
-			(net "/DIV_LOW")
+			(net "GND")
+			(pinfunction "A_1")
 			(pintype "passive")
 			(zone_connect 2)
 			(thermal_bridge_angle 45)
@@ -1685,7 +1690,8 @@
 			(at 0.65 0 270)
 			(size 1 0.5)
 			(layers "F.Cu" "F.Mask")
-			(net "GND")
+			(net "/DIV_LOW")
+			(pinfunction "B_2")
 			(pintype "passive")
 			(zone_connect 2)
 			(thermal_bridge_angle 45)
@@ -2141,7 +2147,7 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "Resistor"
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -2164,6 +2170,7 @@
 				)
 			)
 		)
+		(property ki_fp_filters "R_*")
 		(path "/ed7eee46-0eb7-4136-b852-5ced26233bbf")
 		(sheetname "/")
 		(sheetfile "thread_button.kicad_sch")
@@ -3189,7 +3196,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "Resistor"
 			(at 0 0 90)
 			(layer "B.Fab")
 			(hide yes)
@@ -3214,6 +3221,7 @@
 				(justify mirror)
 			)
 		)
+		(property ki_fp_filters "R_*")
 		(path "/1143ab6d-b4b5-4aa4-8423-92e6ac21e1b3")
 		(sheetname "/")
 		(sheetfile "thread_button.kicad_sch")
@@ -4110,7 +4118,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "Unpolarized capacitor"
 			(at 0 0 90)
 			(layer "B.Fab")
 			(hide yes)
@@ -4135,6 +4143,7 @@
 				(justify mirror)
 			)
 		)
+		(property ki_fp_filters "C_*")
 		(path "/c85dce04-61ec-4242-9107-ef7bd9bfd206")
 		(sheetname "/")
 		(sheetfile "thread_button.kicad_sch")
@@ -4273,7 +4282,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "Resistor"
 			(at 0 0 90)
 			(layer "B.Fab")
 			(hide yes)
@@ -4298,6 +4307,7 @@
 				(justify mirror)
 			)
 		)
+		(property ki_fp_filters "R_*")
 		(path "/3b8b1938-2b0d-4d79-bf94-5e893b596a32")
 		(sheetname "/")
 		(sheetfile "thread_button.kicad_sch")
@@ -4745,7 +4755,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "Resistor"
 			(at 0 0 90)
 			(layer "B.Fab")
 			(hide yes)
@@ -4770,6 +4780,7 @@
 				(justify mirror)
 			)
 		)
+		(property ki_fp_filters "R_*")
 		(path "/2e58f01e-7ec0-49fd-b170-17d2af7143d1")
 		(sheetname "/")
 		(sheetfile "thread_button.kicad_sch")
@@ -4908,7 +4919,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "Resistor"
 			(at 0 0 90)
 			(layer "B.Fab")
 			(hide yes)
@@ -4933,6 +4944,7 @@
 				(justify mirror)
 			)
 		)
+		(property ki_fp_filters "R_*")
 		(path "/cd5ea906-2592-4aea-8fa8-164a89d18496")
 		(sheetname "/")
 		(sheetfile "thread_button.kicad_sch")
@@ -5379,7 +5391,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "Unpolarized capacitor"
 			(at 0 0 90)
 			(layer "B.Fab")
 			(hide yes)
@@ -5404,6 +5416,7 @@
 				(justify mirror)
 			)
 		)
+		(property ki_fp_filters "C_*")
 		(path "/360c013d-dcae-4253-b397-716f72c760e2")
 		(sheetname "/")
 		(sheetfile "thread_button.kicad_sch")

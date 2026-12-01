@@ -204,18 +204,22 @@ Komponenta je navíc ve fázi raného vývoje, může mít problémy se stabilit
 zejména při opětovném připojení po restartu, a její konfigurační schéma se
 může změnit~\cite{esphome-matter}.
 
-Nástroj ESPHome byl zvolen z~důvodu podpory bezdrátových aktualizací firmwaru
-(OTA) a jednodušší konfigurace. Bezdrátová aktualizace umožňuje nahrát novou
-verzi firmwaru do zařízení bez nutnosti připojovat jej kabelem, což je
-výhodné zejména u~zařízení zabudovaných do krytu nebo umístěných mimo
-dosah počítače~\cite{esphome-homepage}. Konfigurace je v~nástroji ESPHome
-deklarativní: místo psaní zdrojového kódu v~jazyce C/C++ se v~souboru YAML
-popíše, které komponenty zařízení obsahuje a jak jsou propojeny~\cite{ha-esphome}.
-Zařízení se navíc po zapnutí rozhraní API objeví v~Home Assistantu bez dalšího
-programování~\cite{ha-esphome,esphome-api}. Oproti přímému použití
-balíku ESP-Matter~\cite{espressif-esp-matter}, který vyžaduje psaní
-a překlad programu v~jazyce C++, je proto vývoj rychlejší a změny konfigurace
-lze provádět bez zásahu do zdrojového kódu.
+Nástroj ESPHome byl pro čidlo teploty a světlo zvolen z~důvodu podpory
+bezdrátových aktualizací firmwaru (OTA) a jednodušší konfigurace.
+Bezdrátová aktualizace umožňuje nahrát novou verzi firmwaru do zařízení bez
+nutnosti připojovat jej kabelem, což je výhodné zejména u~zařízení zabudovaných
+do krytu nebo umístěných mimo dosah počítače~\cite{esphome-homepage}.
+Konfigurace je v~nástroji ESPHome deklarativní: místo psaní zdrojového kódu
+v~jazyce C/C++ se v~souboru YAML popíše, které komponenty zařízení obsahuje a jak
+jsou propojeny~\cite{ha-esphome}. Zařízení se navíc po zapnutí rozhraní API
+objeví v~Home Assistantu bez dalšího programování~\cite{ha-esphome,esphome-api}.
+Oproti přímému použití balíku ESP-Matter~\cite{espressif-esp-matter}, který
+vyžaduje psaní a překlad programu v~jazyce C++, je proto vývoj rychlejší.
+Pro bateriový vypínač se však ESPHome ukázalo jako nevhodné, protože komponenta
+\texttt{openthread} nepodporuje automatický light sleep
+procesoru~\cite{esphome-issue-19094}. Firmware vypínače je proto vytvořen přímo
+v~ESP-IDF s~balíkem ESP-Matter (kap.~\ref{sec:vypinac-platforma}).
+
 
 
 \section{Ekosystémy}

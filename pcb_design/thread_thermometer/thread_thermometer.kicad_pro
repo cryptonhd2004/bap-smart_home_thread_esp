@@ -671,7 +671,7 @@
   "sheets": [
     [
       "6d7cca4a-f1a8-4c54-a6da-e695555421f6",
-      "esp_thread"
+      "thread_thermometer"
     ]
   ],
   "text_variables": {},
