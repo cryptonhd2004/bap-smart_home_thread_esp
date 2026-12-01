@@ -150,9 +150,15 @@ Párovací kód se po spuštění zobrazí v~logu a je dostupný i~z~textového 
 komponenty \texttt{matter}~\cite{esphome-matter}. Nastavení Thread sítě je součástí
 konfigurace, takže zařízení nevyužívá komisionování přes BLE~\cite{esphome-matter}.
 Zařízení používá testovací identifikátory výrobce a produktu (0xFFF1 a 0x8000).
-[todo: ověřit v~Home Assistantu zobrazení obou entit a porovnat hodnoty s~referenčním čidlem]
-[todo: zdůvodnit volbu čidla SHT40 pro výsledné zařízení (přesnost, rozlišení, odběr podle~\cite{sensirion-sht4x})]
+Zobrazení zařízení a obou měřených veličin v~Home Assistantu je na
+obr.~\ref{fig:teplomer-hass}. 
 
+\begin{figure}[ht]
+\centering
+\includegraphics[width=1\textwidth]{obrazky/teplomer/hass_dukaz_teplomeru}
+\caption{Čidlo teploty v~Home Assistantu}
+\label{fig:teplomer-hass}
+\end{figure}
 
 \subsection{Chytré světlo}
 
@@ -264,7 +270,17 @@ Tlačítko BOOT (\texttt{GPIO9}) provede factory reset Matteru po podržení po 
 3~s. Konfigurace dále obsahuje tlačítko pro restart, vypnuté tlačítko pro
 factory reset a textové čidlo s~párovacím kódem. Zařízení pracuje jako FTD a
 používá testovací identifikátory výrobce (0xFFF1) a produktu (0x8001).
-[todo: doplnit výsledky ověření v~Home Assistantu (zapnutí, jas, barva, přechody) a změřený odběr podle poznámky v~kapitole o~omezení odběru]
+
+Ovládání světla v~Home Assistantu je na obr.~\ref{fig:svetlo-hass}.
+[todo: doplnit popis ověřených funkcí (zapnutí, jas, barva, přechody) a změřený odběr]
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=1\textwidth]{obrazky/svetlo/hass_dukaz_svetla}
+\caption{Chytré světlo v~Home Assistantu}
+\label{fig:svetlo-hass}
+\end{figure}
+
 
 
 \subsection{Bateriový vypínač}
@@ -417,7 +433,7 @@ zařízení.
 \small
 \caption{Koncové body vypínače}
 \label{tab:vypinac-endpointy}
-\begin{tabular}{rlll}
+\begin{tabular}{rlp{4.2cm}p{3.5cm}}
 \hline
 Koncový bod & Typ zařízení & Cluster & Poznámka \\
 \hline
@@ -526,16 +542,26 @@ ladicí sestavení. Při přepínání profilů je nutné před sestavením smaz
 \texttt{sdkconfig}, jinak se nové výchozí hodnoty na již nastavené symboly
 neuplatní.
 
-\begin{lstlisting}[language={},caption={Klíčové volby základního profilu (výběr)},label={lst:vypinac-sdkconfig}]
-CONFIG_OPENTHREAD_MTD=y
-CONFIG_IEEE802154_SLEEP_ENABLE=y
-CONFIG_PM_ENABLE=y
-CONFIG_PM_POWER_DOWN_PERIPHERAL_IN_LIGHT_SLEEP=y
-CONFIG_ESP_SLEEP_POWER_DOWN_FLASH=y
-CONFIG_FREERTOS_USE_TICKLESS_IDLE=y
-CONFIG_LWIP_IPV4=n
-CONFIG_ENABLE_ICD_SERVER=y
-\end{lstlisting}
+\begin{table}[ht]
+\centering
+\small
+\caption{Klíčové volby základního profilu (výběr)}
+\label{tab:vypinac-sdkconfig}
+\begin{tabular}{ll}
+\hline
+Volba & Hodnota \\
+\hline
+\texttt{CONFIG\_OPENTHREAD\_MTD} & \texttt{y} \\
+\texttt{CONFIG\_IEEE802154\_SLEEP\_ENABLE} & \texttt{y} \\
+\texttt{CONFIG\_PM\_ENABLE} & \texttt{y} \\
+\texttt{CONFIG\_PM\_POWER\_DOWN\_PERIPHERAL\_IN\_LIGHT\_SLEEP} & \texttt{y} \\
+\texttt{CONFIG\_ESP\_SLEEP\_POWER\_DOWN\_FLASH} & \texttt{y} \\
+\texttt{CONFIG\_FREERTOS\_USE\_TICKLESS\_IDLE} & \texttt{y} \\
+\texttt{CONFIG\_LWIP\_IPV4} & \texttt{n} \\
+\texttt{CONFIG\_ENABLE\_ICD\_SERVER} & \texttt{y} \\
+\hline
+\end{tabular}
+\end{table}
 
 Vypnutí IPv4 v~lwIP je pro ESP32-C6 významné. Veřejně hlášený problém uvádí,
 že Thread ICD se kvůli cyklickým časovačům lwIP probouzí každou sekundu a
@@ -607,6 +633,15 @@ Fyzické tlačítko bylo dále použito v~automatizaci pro ovládání a plynul�
 stmívání svítidla: krátký stisk (kratší než 0,45~s) zapíná a vypíná,
 podržení postupně mění jas do uvolnění.
 
+Zařízení v~Home Assistantu je na obr.~\ref{fig:tlacitko-hass}.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=1\textwidth]{obrazky/tlacitko/hass_dukaz_tlacitka}
+\caption{Bateriový vypínač v~Home Assistantu}
+\label{fig:tlacitko-hass}
+\end{figure}
+
 Dlouhodobý test probíhal na akumulátoru 400~mAh bez USB v~konfiguraci LIT
 a bez konzole od 26.~11.~2026 20:00 UTC do 30.~11.~2026 21:05 UTC (97~hodin).
 Údaje jsou z~historie Home Assistantu (tab.~\ref{tab:vypinac-test}).
@@ -664,6 +699,29 @@ GND & GND & J1 pin 4, testovací bod TP2 \\
 \end{tabular}
 \end{table}
 
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.8\textwidth]{obrazky/teplomer/zapojeni_esp}
+\caption{Zapojení modulu XIAO ESP32-C6 ve schématu teploměru}
+\label{fig:teplomer-esp}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.6\textwidth]{obrazky/teplomer/konektor_pro_sht40}
+\caption{Konektor pro připojení modulu s~čidlem SHT40}
+\label{fig:teplomer-sht40}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.5\textwidth]{obrazky/teplomer/i2c_pullup}
+\caption{Pull-up rezistory sběrnice I2C}
+\label{fig:teplomer-pullup}
+\end{figure}
+
+
+
 Rezistory R1 a R2 jsou pull-up rezistory vedení SCL a SDA k~napětí 3,3~V.
 Sběrnice I2C je zapojena s~otevřeným kolektorem, takže bez pull-up
 rezistorů by na vedeních nebyla logická jednička. Modul s~čidlem tak
@@ -696,6 +754,40 @@ Data LED (5~V) & J2 pin 2 & strana 5~V převodníku \\
 \hline
 \end{tabular}
 \end{table}
+
+Zapojení modulu XIAO ESP32-C6 je na obr.~\ref{fig:svetlo-esp}, konektory pro
+napájení a LED pásek na obr.~\ref{fig:svetlo-konektory}, převodník úrovní
+na obr.~\ref{fig:svetlo-level} a vyrovnávací kondenzátory na
+obr.~\ref{fig:svetlo-kondenzatory}.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.8\textwidth]{obrazky/svetlo/zapojeni_esp}
+\caption{Zapojení modulu XIAO ESP32-C6 ve schématu světla}
+\label{fig:svetlo-esp}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.7\textwidth]{obrazky/svetlo/konektory_pro_pripojeni_napajeni_a_svetla}
+\caption{Konektory pro připojení napájení a LED pásku}
+\label{fig:svetlo-konektory}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.6\textwidth]{obrazky/svetlo/level_shifter}
+\caption{Převodník úrovní s~tranzistorem BSS138}
+\label{fig:svetlo-level}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.6\textwidth]{obrazky/svetlo/vyrovnavaci_kondenzatory}
+\caption{Vyrovnávací kondenzátory napájecích větví 5~V a 3,3~V}
+\label{fig:svetlo-kondenzatory}
+\end{figure}
+
 
 Piny 3 až 6 zásuvky J1 jsou nezapojeny. Ostatní vývody modulu XIAO kromě
 \texttt{GPIO18} jsou rovněž nezapojeny. Napětí 5~V je z~konektoru J1 přivedeno
@@ -730,5 +822,39 @@ jsou uvedeny v~tabulce~\ref{tab:vypinac-piny}. Jednotlivé bloky mají tyto úko
   i~když jsou Q1 a R3 osazeny a \texttt{GPIO21} není ve firmwaru řízen.
   Rozpojení JP1 při vypnutém Q1 by mohlo přivést na vstup ADC až napětí baterie.
 \end{itemize}
+
+Zapojení modulu XIAO ESP32-C6 je na obr.~\ref{fig:tlacitko-esp}, filtr
+pro potlačení zákmitů tlačítka na obr.~\ref{fig:tlacitko-debounce}, dělič pro
+měření napětí baterie na obr.~\ref{fig:tlacitko-adc} a konektory pro
+akumulátor na obr.~\ref{fig:tlacitko-baterie}.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.8\textwidth]{obrazky/tlacitko/zapojeni_esp}
+\caption{Zapojení modulu XIAO ESP32-C6 ve schématu vypínače}
+\label{fig:tlacitko-esp}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.6\textwidth]{obrazky/tlacitko/debounce_tlacitka}
+\caption{Zapojení tlačítka s~filtrem pro potlačení zákmitů}
+\label{fig:tlacitko-debounce}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.6\textwidth]{obrazky/tlacitko/mereni_napeti_baterie}
+\caption{Dělič pro měření napětí baterie}
+\label{fig:tlacitko-adc}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.5\textwidth]{obrazky/tlacitko/konektory_pro_baterii}
+\caption{Konektory pro připojení akumulátoru}
+\label{fig:tlacitko-baterie}
+\end{figure}
+
 Modul XIAO obsahuje nabíjecí obvod akumulátoru, takže na desce není další
 ochranný ani nabíjecí obvod.
