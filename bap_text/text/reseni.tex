@@ -55,6 +55,14 @@ nutné používat multicast~\cite{thread-group}. V~této práci jsou čidlo tepl
 a světlo nastavena jako plnohodnotná zařízení (FTD) schopná pracovat
 jako směrovač, zatímco vypínač je minimální zařízení (MTD).
 
+\section{Spící zařízení a režim ICD}
+\label{sec:icd}
+
+Zařízení napájené z baterie nemůže mít rádio trvale zapnuté. V síti Thread tento požadavek řeší role spícího koncového zařízení (SED), které se probouzí jen občas, aby se zeptalo rodičovského směrovače na čekající zprávy~\cite{openthread-roles}. Na úrovni aplikačního protokolu Matter tomu odpovídá zařízení typu ICD (Intermittently Connected Device), které není dostupné trvale, ale jen v určitých časových oknech. Jeho chování popisují atributy clusteru ICD Management~\cite{espressif-icd-app}.
+
+Příklad \texttt{icd\_app} z balíku ESP-Matter rozlišuje dva režimy: SIT (Short Idle Time) a LIT (Long Idle Time). Liší se hodnotami parametrů dotazování, zejména intervalem pomalého dotazování (\textit{Slow Polling Interval}) a dobou klidového režimu (\textit{Idle Mode Duration}); jejich hodnoty jsou uvedeny v tab.~\ref{tab:vypinac-icd}. Režim LIT se podle dokumentace příkladu chová jako SIT, dokud nemá alespoň jednu registraci klienta v clusteru ICD Management~\cite{espressif-icd-app}.
+
+Úspora energie závisí také na režimu spánku procesoru. ESP-IDF rozlišuje light sleep a deep sleep, které se liší rozsahem odpojení čipu a způsobem probuzení~\cite{espressif-sleep-modes}. Zařízení, které musí zůstat členem sítě Thread, využívá light sleep; volba režimu pro vypínač je popsána v kap.~\ref{sec:vypinac-platforma}.
 
 \section{Matter}
 Matter je aplikační protokol, který běží nad vrstvou IP a sjednocuje způsob,
@@ -157,8 +165,8 @@ dostupné bez dalšího programování~\cite{ha-esphome,esphome-api}.
 \subsection{Externí komponenty}
 
 Funkce, které nejsou součástí nástroje ESPHome, lze doplnit pomocí externích
-komponent. Ty se načítají přímo z~repozitáře Git, například pomocí zkratky
-\texttt{github://uživatel/repozitář@větev}, nebo z~lokální složky~\cite{esphome-external-components}.
+komponent. Ty se načítají přímo z~repozitáře Git, například pomocí zkratky 
+\texttt{github://\allowbreak uživatel/\allowbreak repozitář@\allowbreak větev}, nebo z~lokální složky~\cite{esphome-external-components}.
 Tento mechanismus využívá i komponenta \texttt{esphome-matter} použitá v~této
 práci.
 

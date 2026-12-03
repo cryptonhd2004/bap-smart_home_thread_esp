@@ -1,5 +1,5 @@
 \chapter{Výsledky studentské práce}
-\section{Návrh jednotlivých prvků chytré domáctnosti}
+\section{Návrh jednotlivých prvků chytré domácnosti}
 \subsection{Mikrokontroler}
 %Mikrokontroler Xiao ESP32-C6 od společnosti Seeed Studio byl vybrán pro všechny tři prvky chytré domácnosti. Tento mikrokontroler je vybaven čipem ESP32-C6, jež disponuje rádiem IEEE 802.0.11ax pro Wi-Fi 6, IEEE 802.15.1 pro Bluetooth 5.3 a IEEE 802.15.4 pro Thread a podporuje protokol Matter. Je vybaven 4 MB flash pamětí a 400 kB SRAM pamětí. Pro napájení je možné použít USB-C konektor nebo pájecí plošky pro připojení baterie. Samotný mikrokontroler je vybaven nabíjecím obvodem pro Li-ion/Li-Po baterie. Mikrokontroler je rovněž vybaven konektorem MHF4 pro připojení externí antény. 
 Pro všechny tři prvky chytré domácnosti byl zvolen vývojový modul Xiao ESP32-C6 od společnosti Seeed Studio~\cite{seeed-xiao-wiki}. Jeho jádrem je čip ESP32-C6, který nabízí rádio IEEE~802.11ax pro Wi-Fi~6, IEEE~802.15.1 pro Bluetooth~5.3 a IEEE~802.15.4 pro Thread, a podporuje tak protokol Matter~\cite{espressif-esp32c6-ds}. Modul disponuje 4~MB flash paměti a 400~kB SRAM. Napájet jej lze přes konektor USB-C nebo přes pájecí plošky určené pro připojení baterie, přičemž nabíjení Li-ion/Li-Po článků zajišťuje přímo integrovaný nabíjecí obvod. Pro externí anténu je k dispozici konektor MHF4~\cite{seeed-xiao-wiki,seeed-xiao-product}.
@@ -8,14 +8,7 @@ Pro všechny tři prvky chytré domácnosti byl zvolen vývojový modul Xiao ESP
 \subsubsection{Výběr teplotního čidla}
 \label{sec:vyber-cidla}
 
-Bylo porovnáno několik běžně dostupných čidel teploty a relativní vlhkosti
-z~hlediska systematické odchylky, rozptylu a lineárnosti odezvy. Jako
-referenční bylo použito čidlo SHT40~\cite{sensirion-sht4x}, vůči kterému byla
-vyhodnocena čidla SEN63C, které je součástí komerčního chytrého senzoru
-IKEA ALPSTUGA~\cite{sensirion-sen6x,sensirion-alpstuga,ikea-alpstuga}, dále
-DHT11~\cite{aosong-dht11}, BMP180~\cite{bosch-bmp180} a IKEA
-TIMMERFLOTTE~\cite{ikea-timmerflotte}. Čidlo BMP180 bylo hodnoceno pouze
-z~hlediska teploty.
+Bylo porovnáno několik běžně dostupných čidel teploty a relativní vlhkosti z~hlediska systematické odchylky, rozptylu a lineárnosti odezvy. Jako referenční bylo použito čidlo SHT40~\cite{sensirion-sht4x}, vůči kterému byla vyhodnocena čidla SEN63C, které je součástí komerčního chytrého senzoru IKEA ALPSTUGA~\cite{sensirion-sen6x,sensirion-alpstuga,ikea-alpstuga}, dále DHT11~\cite{aosong-dht11}, BMP180~\cite{bosch-bmp180} a IKEA TIMMERFLOTTE~\cite{ikea-timmerflotte}. Čidlo BMP180 bylo hodnoceno pouze z~hlediska teploty.
 
 \begin{table}[ht]
 \centering
@@ -40,13 +33,7 @@ TIMMERFLOTTE & 3292 & $-0{,}52$ & $0{,}07$ & $-0{,}66$ až $-0{,}39$ & $0{,}53$ 
 \begin{minipage}{0.95\textwidth}
 \footnotesize
 \raggedright
-\textbf{Vysvětlivky:} Rozdíl $d_i$ je hodnota čidla minus hodnota referenčního
-čidla SHT40. $n$ -- počet párových měření; $\bar{d}$ -- střední hodnota
-rozdílů; $s_d$ -- směrodatná odchylka rozdílů; LoA -- meze shody
-$\bar{d} \pm 1{,}96\,s_d$~\cite{bland-altman-1986}; RMSE -- střední
-kvadratická chyba; $|d|\le 0{,}7$ -- podíl měření, u nichž absolutní hodnota
-rozdílu nepřekročila 0,7~$^\circ$C; směrnice -- sklon regresní přímky
-(hodnota čidla jako funkce hodnoty SHT40).
+\textbf{Vysvětlivky:} Rozdíl $d_i$ je hodnota čidla minus hodnota referenčního čidla SHT40. $n$ -- počet párových měření; $\bar{d}$ -- střední hodnota rozdílů; $s_d$ -- směrodatná odchylka rozdílů; LoA -- meze shody $\bar{d} \pm 1{,}96\,s_d$~\cite{bland-altman-1986}; RMSE -- střední kvadratická chyba; $|d|\le 0{,}7$ -- podíl měření, u nichž absolutní hodnota rozdílu nepřekročila 0,7~$^\circ$C; směrnice -- sklon regresní přímky (hodnota čidla jako funkce hodnoty SHT40).
 \end{minipage}
 \end{table}
 
@@ -72,30 +59,28 @@ TIMMERFLOTTE & 2882 & $-6{,}21$ & $0{,}87$ & $-7{,}92$ až $-4{,}50$ & $6{,}27$ 
 \begin{minipage}{0.95\textwidth}
 \footnotesize
 \raggedright
-\textbf{Vysvětlivky:} Význam veličin $n$, $\bar{d}$, $s_d$, LoA, RMSE a směrnice
-je uveden pod tabulkou~\ref{tab:porovnani-teplota_klid}. Rozdíl $d_i$ je
-hodnota čidla minus hodnota referenčního čidla SHT40. $|d|\le 3{,}0$ -- podíl
-měření, u nichž absolutní hodnota rozdílu nepřekročila 3,0~\%\,RH.
+\textbf{Vysvětlivky:} Význam veličin $n$, $\bar{d}$, $s_d$, LoA, RMSE a směrnice je uveden pod tabulkou~\ref{tab:porovnani-teplota_klid}. Rozdíl $d_i$ je hodnota čidla minus hodnota referenčního čidla SHT40. $|d|\le 3{,}0$ -- podíl měření, u nichž absolutní hodnota rozdílu nepřekročila 3,0~\%\,RH.
 \end{minipage}
 \end{table}
 
+Rozdíly teploty jednotlivých čidel vůči SHT40 jsou znázorněny na obr.~\ref{fig:bland-altman-teplota}. Každý bod představuje jedno párové měření, vodorovné čáry vyznačují střední rozdíl $\bar{d}$ a meze shody $\bar{d} \pm 1{,}96\,s_d$~\cite{bland-altman-1986}. Čidla se od SHT40 liší především systematicky: střední rozdíl teploty se pohybuje od $-0{,}74$ do $0{,}19\ ^\circ\mathrm{C}$, zatímco směrodatná odchylka rozdílů nepřesahuje $0{,}18\ ^\circ\mathrm{C}$ (tab.~\ref{tab:porovnani-teplota_klid}). U vlhkosti je systematická odchylka výrazně větší: čidla SEN63C a TIMMERFLOTTE ukazují v~průměru o~$8{,}86$, respektive $6{,}21\ \%\mathrm{RH}$ méně než SHT40 a žádné jejich měření nezapadá do tolerance $3{,}0\ \%\mathrm{RH}$, zatímco čidlo DHT11 ji splňuje v~$99{,}9\ \%$ případů (tab.~\ref{tab:porovnani-vlhkost_klid}).
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=1\textwidth]{obrazky/teplomer/bland_altman_teplota_klid}
+\caption{Rozdíl teploty čidel a referenčního SHT40 (jen klidné minuty), střední rozdíl a meze shody}
+\label{fig:bland-altman-teplota}
+\end{figure}
+
+Čidlo SHT40 bylo pro výsledné zařízení zvoleno proto, že podle datových listů má z~porovnávaných čidel nejvyšší přesnost. Výrobce uvádí pro SHT40 typickou přesnost $\pm 0{,}2\ ^\circ\mathrm{C}$ a $\pm 1{,}8\ \%\mathrm{RH}$~\cite{sensirion-sht4x}, pro SEN63C typicky $0{,}45\ ^\circ\mathrm{C}$ a $4{,}5\ \%\mathrm{RH}$~\cite{sensirion-sen6x} a pro DHT11 $\pm 2\ ^\circ\mathrm{C}$ a $\pm 5\ \%\mathrm{RH}$~\cite{aosong-dht11}.
+
+Zároveň je SHT40 referenčním čidlem, vůči kterému se všechny rozdíly počítají. Protože SHT40 samo není metrologický etalon, vyjadřují uvedené rozdíly odchylku od něj, nikoli absolutní chybu ostatních čidel. Malý rozdíl čidla DHT11 vůči SHT40 proto neznamená, že je přesnější, výrobce uvádí podstatně horší toleranci; z~porovnání plyne spíše to, že se jednotlivá čidla bez kalibrace nedají zaměňovat, zejména při měření vlhkosti.
+
 \subsubsection{Firmware teploměru}
 
-Firmware teploměru je popsán konfigurací ve formátu YAML pro nástroj ESPHome
-s~externí komponentou \texttt{esphome-matter}~\cite{esphome-matter}. Čip
-ESP32-C6 pracuje jako plnohodnotné zařízení sítě Thread (FTD), které může
-vykonávat roli směrovače~\cite{esphome-openthread}.
+Firmware teploměru je popsán konfigurací ve formátu YAML pro nástroj ESPHome s~externí komponentou \texttt{esphome-matter}~\cite{esphome-matter}. Čip ESP32-C6 pracuje jako plnohodnotné zařízení sítě Thread (FTD), které může vykonávat roli směrovače~\cite{esphome-openthread}.
 
-Popsaná konfigurace je testovací. Sloužila k~porovnání čidel
-(kap.~\ref{sec:vyber-cidla}) a obsahuje všechna tři čidla, tedy BMP180
-a SHT40 připojená ke sběrnici I2C (SDA na GPIO22, SCL na GPIO23) a DHT11
-na vstupu GPIO2. Hodnoty se čtou každých 30~s (BMP180) nebo 60~s (SHT40
-a DHT11). Každá veličina je v~Matteru publikována na samostatném koncovém
-bodě (tab.~\ref{tab:endpointy}), takže ovladač vidí všechna čidla jako
-nezávislá zařízení. Výsledné zařízení je osazeno pouze čidlem SHT40, které
-je k~desce připojeno modulem LaskaKit přes konektor a sběrnice I2C má
-pull-up odpory přímo na desce (schéma v~příloze). Výsledná konfigurace
-proto publikuje jen teplotu a relativní vlhkost z~tohoto čidla.
+Testovací konfigurace sloužila k~porovnání čidel (kap.~\ref{sec:vyber-cidla}) a obsahuje všechna tři čidla: BMP180 a SHT40 připojená ke sběrnici I2C (SDA na \texttt{GPIO22}, SCL na \texttt{GPIO23}) a DHT11 na vstupu \texttt{GPIO2}. Hodnoty se čtou každých 30~s (BMP180) nebo 60~s (SHT40 a DHT11). Každá veličina je v~Matteru publikována na samostatném koncovém bodě (tab.~\ref{tab:endpointy}), takže ovladač vidí všechna čidla jako nezávislá zařízení.
 
 \begin{table}[ht]
 \centering
@@ -119,15 +104,7 @@ Koncový bod & Veličina & Zdroj \\
 \subsubsection{Výsledná konfigurace}
 \label{sec:teplomer-konfigurace}
 
-Výsledné zařízení používá samostatnou konfiguraci, která na rozdíl od
-testovací obsahuje jen čidlo SHT40. Čip ESP32-C6 pracuje jako plnohodnotné
-zařízení Thread (FTD), které může být povýšeno na směrovač~\cite{esphome-openthread}.
-Čidlo je připojeno ke sběrnici I2C na vývodech \texttt{GPIO21} (SDA) a
-\texttt{GPIO22} (SCL), tedy na pinech D3 a D4 modulu XIAO. V~testovací
-konfiguraci byly použity vývody \texttt{GPIO22} a \texttt{GPIO23}, protože čidla
-byla zapojena na nepájivém poli. Čidlo má adresu \texttt{0x44}, přesnost
-nastavenou na \texttt{High} a čte se každých 10~s. Každá veličina je v~Matteru
-publikována na samostatném koncovém bodě (tab.~\ref{tab:teplomer-endpointy}).
+Výsledné zařízení je osazeno pouze čidlem SHT40, které je k~desce připojeno modulem LaskaKit přes konektor. Pull-up rezistory sběrnice I2C jsou na desce teploměru (kap.~\ref{sec:schema-teplomer}). Čidlo je připojeno ke sběrnici I2C na vývodech \texttt{GPIO21} (SDA) a \texttt{GPIO22} (SCL), tedy na pinech D3 a D4 modulu XIAO; v~testovací konfiguraci byly použity vývody \texttt{GPIO22} a \texttt{GPIO23}, protože čidla byla zapojena na nepájivém poli. Čidlo má adresu \texttt{0x44}, přesnost nastavenou na \texttt{High} a čte se každých 10~s. Teplota a relativní vlhkost jsou v~Matteru publikovány na samostatných koncových bodech (tab.~\ref{tab:teplomer-endpointy}).
 
 \begin{table}[ht]
 \centering
@@ -144,14 +121,7 @@ Koncový bod & Veličina & Zdroj \\
 \end{tabular}
 \end{table}
 
-Tlačítko BOOT (\texttt{GPIO9}) slouží k~obnovení továrního nastavení Matteru:
-podržení po dobu 5 až 30~s spustí factory reset, kratší stisk nic nedělá.
-Párovací kód se po spuštění zobrazí v~logu a je dostupný i~z~textového čidla
-komponenty \texttt{matter}~\cite{esphome-matter}. Nastavení Thread sítě je součástí
-konfigurace, takže zařízení nevyužívá komisionování přes BLE~\cite{esphome-matter}.
-Zařízení používá testovací identifikátory výrobce a produktu (0xFFF1 a 0x8000).
-Zobrazení zařízení a obou měřených veličin v~Home Assistantu je na
-obr.~\ref{fig:teplomer-hass}. 
+Tlačítko BOOT (\texttt{GPIO9}) slouží k~obnovení továrního nastavení Matteru: podržení po dobu 5 až 30~s spustí factory reset, kratší stisk nic nedělá. Párovací kód se po spuštění zobrazí v~logu a je dostupný i~z~textového čidla komponenty \texttt{matter}~\cite{esphome-matter}. Nastavení sítě Thread je součástí konfigurace, takže zařízení nevyužívá komisionování přes BLE~\cite{esphome-matter}. Zařízení používá testovací identifikátory výrobce a produktu (0xFFF1 a 0x8000). Zobrazení zařízení a obou měřených veličin v~Home Assistantu je na obr.~\ref{fig:teplomer-hass}.
 
 \begin{figure}[ht]
 \centering
@@ -177,60 +147,18 @@ je mezi mikrokontrolér a LED zařazen převodník úrovní.
 
 \subsubsection{Zapojení}
 
-Světlo je napájeno ze sítě, a může proto v~síti Thread pracovat jako směrovač.
-Základem desky je modul XIAO ESP32-C6. Napájení zajišťuje konektor USB-C
-na samostatné desce (breakout), která je do desky zasunuta do šestipinové
-zásuvky J1. Z~něj je 5~V přivedeno paralelně na mikrokontrolér a na LED
-pásek, takže proud pásku neprochází napájecími obvody modulu XIAO. Stejné
-uspořádání, kdy je pásek napájen přímo ze zdroje a řídicí obvod je k~němu
-připojen paralelně, doporučuje dokumentace projektu WLED~\cite{wled-wiring}.
-
-Datový výstup mikrokontroléru je přes převodník úrovní s~tranzistorem BSS138
-a dvěma rezistory 10~k$\Omega$ připojen na konektor J2 pro LED pásek.
-Napájecí napětí 5~V je
-blokováno kondenzátorem 470~\textmu F, který vyrovnává skokové změny odběru
-LED při změně barvy. Kondenzátor stejné kapacity je zapojen ve větvi 3,3~V
-u~mikrokontroléru, což odpovídá doporučenému schématu projektu
-WLED~\cite{wled-wiring}. Výrobce desek NeoPixel doporučuje pro napájení
-LED kondenzátor o~kapacitě 500 až 1000~\textmu F~\cite{adafruit-neopixel}.
-Deska obsahuje také tři testovací body.
+Světlo je napájeno ze sítě, a může proto v~síti Thread pracovat jako směrovač. Napájení 5~V je přivedeno paralelně na mikrokontrolér a na LED pásek, takže proud pásku neprochází napájecími obvody modulu XIAO. Stejné uspořádání, kdy je pásek napájen přímo ze zdroje a řídicí obvod je k~němu připojen paralelně, doporučuje dokumentace projektu WLED~\cite{wled-wiring}. Datový výstup mikrokontroléru je k~pásku připojen přes převodník úrovní s~tranzistorem BSS138 a napájecí větve 5~V a 3,3~V jsou blokovány kondenzátory 470~\textmu F~\cite{wled-wiring,adafruit-neopixel}. Podrobné zapojení je popsáno v~kap.~\ref{sec:schema-svetlo}.
 
 \subsubsection{Napájení a omezení odběru}
 
-Světlo je určeno pro 185 adresovatelných LED, jejichž počet je v~konfiguraci
-nastavitelný. Jedna dioda WS2812B odebírá při plném jasu bílé barvy až
-60~mA, zatímco při běžných animacích je odběr výrazně nižší a jako orientační
-hodnota se používá 20~mA~\cite{adafruit-neopixel}. Pro 185 diod to znamená
-odběr 11,1~A, respektive 3,7~A, tedy výkon 55,5~W, respektive 18,5~W při 5~V.
-Světlo je napájeno zdrojem 15~W (5~V, 3~A). Konektor USB-C bez protokolu
-USB Power Delivery přitom poskytuje nejvýše 5~V při 3~A~\cite{ti-usb-type-c},
-takže zdroj nedokáže dodat plný odběr a firmware musí proud omezit. Nástroj
-ESPHome k~tomu nabízí odhad odběru podle barev a jasu pixelů a omezení
-celkového proudu, při jehož překročení jsou hodnoty všech pixelů zmenšeny
-o~stejný poměr~\cite{esphome-light}. Mez byla nastavena na 2\,500~mA, čímž
-zůstává rezerva pro mikrokontrolér a toleranci zdroje. Při této mezi je
-největší dosažitelný jas plně bílé barvy asi 32~\% podle odhadu nástroje
-ESPHome a 22~\% při odběru 60~mA na diodu. 
-
-\subsubsection{Firmware}
-
-Světlo je v~Matteru publikováno jako Extended Color Light s~identifikátorem
-typu zařízení 0x010D~\cite{espressif-arduino-matter-light}. Pro ovládání se
-používají clustery On/Off (0x0006), Level Control (0x0008) a Color Control
-(0x0300)~\cite{csa-matter}. Diody jsou buzeny periferií RMT čipu ESP32-C6
-z~pinu GPIO18. Zařízení pracuje jako plnohodnotné zařízení Thread (FTD)
-a v~síti vykonává roli směrovače~\cite{esphome-openthread}.
+Světlo je určeno pro 185 adresovatelných LED, jejichž počet je v~konfiguraci nastavitelný. Jedna dioda WS2812B odebírá při plném jasu bílé barvy až 60~mA, zatímco při běžných animacích je odběr výrazně nižší a jako orientační hodnota se používá 20~mA~\cite{adafruit-neopixel}. Pro 185 diod to znamená odběr 11,1~A, respektive 3,7~A, tedy výkon 55,5~W, respektive 18,5~W při 5~V. Světlo je napájeno zdrojem 15~W (5~V, 3~A). Konektor USB-C bez protokolu USB Power Delivery přitom poskytuje nejvýše 5~V při 3~A~\cite{ti-usb-type-c}, takže zdroj nedokáže dodat plný odběr a firmware musí proud omezit. Nástroj ESPHome k~tomu nabízí odhad odběru podle barev a jasu pixelů a omezení celkového proudu, při jehož překročení jsou hodnoty všech pixelů zmenšeny o~stejný poměr~\cite{esphome-light}. Mez byla nastavena na 2\,500~mA, čímž zůstává rezerva pro mikrokontrolér a toleranci zdroje. Při této mezi je největší dosažitelný jas plně bílé barvy asi 32~\% podle odhadu nástroje ESPHome a 22,5~\% při odběru 60~mA na diodu.
 
 \subsubsection{Konfigurace firmwaru}
 \label{sec:svetlo-konfigurace}
 
-Konfigurace světla je zapsána v~souboru YAML pro nástroj ESPHome s~externí
-komponentou \texttt{esphome-matter}~\cite{esphome-matter}. Počet diod
-(185) a mez proudu (2\,500~mA) jsou uloženy jako proměnné na začátku souboru,
-takže je lze změnit na jednom místě. Diody WS2812B jsou buzeny periferií RMT na
-vývodu \texttt{GPIO18} s~pořadím barev GRB, přechody mezi stavy trvají 250~ms.
-Nástroj ESPHome odhaduje odběr podle barev a jasu pixelů a omezuje celkový
-proud~\cite{esphome-light}. Parametry odhadu jsou v~tabulce~\ref{tab:svetlo-odhad}.
+Světlo je v~Matteru publikováno jako Extended Color Light s~identifikátorem typu zařízení 0x010D~\cite{espressif-arduino-matter-light}. K~ovládání slouží clustery On/Off (0x0006), Level Control (0x0008) a Color Control (0x0300)~\cite{csa-matter}. Zařízení pracuje jako plnohodnotné zařízení Thread (FTD) a v~síti vykonává roli směrovače~\cite{esphome-openthread}.
+
+Konfigurace je zapsána v~souboru YAML pro nástroj ESPHome s~externí komponentou \texttt{esphome-matter}~\cite{esphome-matter}. Počet diod (185) a mez proudu (2\,500~mA) jsou uloženy jako proměnné na začátku souboru, takže je lze změnit na jednom místě. Diody WS2812B jsou buzeny periferií RMT na vývodu \texttt{GPIO18} s~pořadím barev GRB, přechody mezi stavy trvají 250~ms. Parametry odhadu odběru, který nástroj ESPHome používá k~omezení celkového proudu~\cite{esphome-light}, jsou v~tabulce~\ref{tab:svetlo-odhad}.
 
 \begin{table}[ht]
 \centering
@@ -250,38 +178,19 @@ Mez celkového proudu & 2\,500~mA \\
 \end{tabular}
 \end{table}
 
-Při plném jasu bílé barvy odhad udává pro jednu diodu
-$16 + 11 + 15 + 0{,}5 = 42{,}5\ \mathrm{mA}$, pro 185 diod tedy
-$185 \cdot 42{,}5 = 7\,862{,}5\ \mathrm{mA}$. Při mezi 2\,500~mA se jas bílé
-barvy omezí na
+Při plném jasu bílé barvy odhad udává pro jednu diodu $16 + 11 + 15 + 0{,}5 = 42{,}5\ \mathrm{mA}$, pro 185 diod tedy $185 \cdot 42{,}5 = 7\,862{,}5\ \mathrm{mA}$. Při mezi 2\,500~mA se jas bílé barvy omezí na
 \begin{equation}
   \frac{2\,500}{7\,862{,}5} \approx 0{,}318,
 \end{equation}
-tedy přibližně 32~\%, což odpovídá hodnotě uvedené v~kapitole o~omezení odběru.
-Při zjednodušeném odhadu 60~mA na diodu vychází
-$185 \cdot 60 = 11\,100\ \mathrm{mA}$ a omezení na přibližně 22,5~\%.
-
-Světlo je v~Matteru publikováno na koncovém bodě 1 jako Extended Color Light.
-Na koncovém bodě 2 je publikován odhadovaný odběr LED, který se počítá
-každých 10~s a je předáván přes cluster Flow Measurement. Pro takový údaj
-neexistuje v~komponentě specializovaný typ, a proto je cluster použit jen
-jako nosič hodnoty. [todo: ověřit zobrazení a jednotky v~Home Assistantu a případně tuto entitu vypustit]
-Tlačítko BOOT (\texttt{GPIO9}) provede factory reset Matteru po podržení po dobu
-3~s. Konfigurace dále obsahuje tlačítko pro restart, vypnuté tlačítko pro
-factory reset a textové čidlo s~párovacím kódem. Zařízení pracuje jako FTD a
-používá testovací identifikátory výrobce (0xFFF1) a produktu (0x8001).
-
-Ovládání světla v~Home Assistantu je na obr.~\ref{fig:svetlo-hass}.
-[todo: doplnit popis ověřených funkcí (zapnutí, jas, barva, přechody) a změřený odběr]
-
+tedy přibližně 32~\%, což odpovídá hodnotě uvedené v~předchozí kapitole. Při zjednodušeném odhadu 60~mA na diodu vychází $185 \cdot 60 = 11\,100\ \mathrm{mA}$ a omezení na přibližně 22,5~\%.
+Světlo je v~Matteru publikováno na koncovém bodě 1 jako Extended Color Light. Na koncovém bodě 2 je publikován odhadovaný odběr LED, který se počítá každých 10~s a je předáván přes cluster Flow Measurement. Pro takový údaj neexistuje v~komponentě specializovaný typ, a proto je cluster použit jen jako nosič hodnoty.
+Tlačítko BOOT (\texttt{GPIO9}) provede factory reset Matteru po podržení po dobu 3~s. Konfigurace dále obsahuje tlačítko pro restart, vypnuté tlačítko pro factory reset a textové čidlo s~párovacím kódem. Zařízení používá testovací identifikátory výrobce (0xFFF1) a produktu (0x8001). Ovládání světla v~Home Assistantu je na obr.~\ref{fig:svetlo-hass}.
 \begin{figure}[ht]
 \centering
 \includegraphics[width=1\textwidth]{obrazky/svetlo/hass_dukaz_svetla}
 \caption{Chytré světlo v~Home Assistantu}
 \label{fig:svetlo-hass}
 \end{figure}
-
-
 
 \subsection{Bateriový vypínač}
 \label{sec:vypinac}
@@ -445,17 +354,8 @@ Koncový bod & Typ zařízení & Cluster & Poznámka \\
 \end{tabular}
 \end{table}
 
-Tlačítka používají funkce \texttt{MomentarySwitch} a
-\texttt{MomentarySwitchRelease}. Při stisku se nastaví atribut
-\texttt{CurrentPosition} na 1, odešle se událost \texttt{InitialPress} a
-zařízení je notifikací ICD okamžitě převedeno do aktivního okna. Při
-uvolnění se nastaví \texttt{CurrentPosition} na 0 a odešle se událost
-\texttt{ShortRelease}. Volání Matter stacku z~obslužných funkcí tlačítek jsou
-řazena na vlákno CHIP. Princip mapování událostí odpovídá příkladu
-\texttt{generic\_switch}~\cite{espressif-generic-switch}. Aby Home Assistant
-dvě sourozenecká tlačítka rozlišil, je v~clusteru Descriptor obou koncových
-bodů zapnuta funkce TagList se štítky Left a Right ze jmenného prostoru Common
-Position.
+Tlačítka používají funkce \texttt{Momentary\allowbreak Switch} a \texttt{Momentary\allowbreak Switch\allowbreak Release}. Při stisku se nastaví atribut \texttt{Current\allowbreak Position} na 1, odešle se událost \texttt{Initial\allowbreak Press} a zařízení je notifikací ICD okamžitě převedeno do aktivního okna. Při uvolnění se nastaví \texttt{Current\allowbreak Position} na 0 a odešle se událost \texttt{Short\allowbreak Release}. Volání Matter stacku z~obslužných funkcí tlačítek jsou řazena na vlákno CHIP. Princip mapování událostí odpovídá příkladu \texttt{generic\_switch}~\cite{espressif-generic-switch}. Aby Home Assistant dvě sourozenecká tlačítka rozlišil, je v~clusteru Descriptor obou koncových bodů zapnuta funkce TagList se štítky Left a Right ze jmenného prostoru Common Position.
+
 
 Koncový bod baterie používá funkci \texttt{Battery} bez \texttt{Rechargeable},
 protože modul neposkytuje digitální signál o~stavu nabíjení. Volitelné atributy
@@ -534,13 +434,8 @@ vyšší než klidové, a proto jsou procenta jen orientační.
 \subsubsection{Optimalizace spotřeby}
 \label{sec:vypinac-spotreba}
 
-Konfigurace je rozdělena do vrstvených souborů \texttt{sdkconfig.defaults*}.
-Základní profil (SIT, úroveň logování WARN) nastavuje roli MTD, light sleep
-s~vypínáním flash paměti a periferií a vypnuté IPv4 (výpis~\ref{lst:vypinac-sdkconfig}).
-Další profily přidávají režim LIT, vypnutí konzole a logů pro měření a
-ladicí sestavení. Při přepínání profilů je nutné před sestavením smazat soubor
-\texttt{sdkconfig}, jinak se nové výchozí hodnoty na již nastavené symboly
-neuplatní.
+Konfigurace je rozdělena do vrstvených souborů \texttt{sdkconfig.defaults*}. Základní profil (SIT, úroveň logování WARN) nastavuje roli MTD, light sleep s~vypínáním flash paměti a periferií a vypnuté IPv4 (tab.~\ref{tab:vypinac-sdkconfig}). Další profily přidávají režim LIT, vypnutí konzole a logů pro měření a ladicí sestavení. Při přepínání profilů je nutné před sestavením smazat soubor \texttt{sdkconfig}, jinak se nové výchozí hodnoty na již nastavené symboly neuplatní.
+
 
 \begin{table}[ht]
 \centering
@@ -597,8 +492,7 @@ Idle Mode Duration & 60~s & 600~s \\
 
 \subsubsection{Paměťová náročnost}
 
-Velikosti sestavených obrazů porovnává tabulka~\ref{tab:vypinac-velikost}.
-Oddíl OTA má velikost 1\,920~KiB (1\,966\,080~B).
+Velikosti sestavených obrazů porovnává tabulka~\ref{tab:vypinac-velikost}. Velikost oddílu OTA je 1\,920~KiB.
 
 \begin{table}[ht]
 \centering
@@ -671,7 +565,7 @@ Nezávislé měření příkladu \texttt{icd\_app} uvádí průměr kolem
 231~\textmu A~\cite{mcguinness-c6-power}, což je ve stejném řádu.
 
 
-\section{Návrh scémat}
+\section{Návrh schémat}
 \subsection{Návrh čidla teploty}
 \label{sec:schema-teplomer}
 
