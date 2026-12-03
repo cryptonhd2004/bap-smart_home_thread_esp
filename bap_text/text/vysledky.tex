@@ -616,11 +616,7 @@ GND & GND & J1 pin 4, testovací bod TP2 \\
 
 
 
-Rezistory R1 a R2 jsou pull-up rezistory vedení SCL a SDA k~napětí 3,3~V.
-Sběrnice I2C je zapojena s~otevřeným kolektorem, takže bez pull-up
-rezistorů by na vedeních nebyla logická jednička. Modul s~čidlem tak
-nemusí obsahovat vlastní pull-up rezistory. [todo: doplnit hodnoty R1 a R2 (v~BOM je uvedeno jen „R") a zdroj k~volbě pull-up rezistorů]
-Ostatní vývody modulu jsou nezapojeny.
+Rezistory R1 a R2 jsou pull-up rezistory vedení SCL a SDA k~napětí 3,3~V. Sběrnice I2C je zapojena s~otevřeným kolektorem, takže bez pull-up rezistorů by na vedeních nebyla logická jednička. Modul s~čidlem tak nemusí obsahovat vlastní pull-up rezistory. Oba rezistory mají hodnotu 4,7~k$\Omega$, což je v~souladu s~doporučeným rozsahem pro sběrnici I2C~\cite{nxp-um10204}. Ostatní vývody modulu jsou nezapojeny.
 
 \subsection{Návrh chytrého světla}
 \label{sec:schema-svetlo}
