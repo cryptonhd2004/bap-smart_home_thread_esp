@@ -10,13 +10,19 @@ Pouziti:
   python srovnani_cidel.py data.csv
   python srovnani_cidel.py data.csv --od "2026-10-26 08:00" --do "2026-10-27 08:00" --ustaleni 2
   python srovnani_cidel.py data.csv --vystup output_krabice --ref S --vsechny-dvojice
+  python srovnani_cidel.py pcbsht40_vs_alpstuga_vs_timmerflotte.csv --sada pcb
 
 Volby:
   --od, --do         okno mereni (mistni cas); bez nich cely spolecny zaznam
   --ustaleni HODIN   prvnich N hodin okna se do statistik nepocita (v grafu sede)
   --ref KOD          referencni cidlo (vychozi S = SHT40)
   --vsechny-dvojice  porovnat vsechny dvojice, ne jen cidla proti reference
-  --vystup SLOZKA    vystupni slozka (vychozi 'output' vedle skriptu)
+  --sada NAZEV       sada cidel: 'puvodni' (SHT40 na nepajivem poli, BMP180, DHT11,
+                     ALPSTUGA, TIMMERFLOTTE) nebo 'pcb' (SHT40 na finalni desce,
+                     ALPSTUGA, TIMMERFLOTTE). Pro 'pcb' je vychozi vystup
+                     'output_pcb' a stitky tabulek maji tvar tab:porovnani-pcb-...
+  --vystup SLOZKA    vystupni slozka (vychozi 'output' vedle skriptu,
+                     pro --sada pcb 'output_pcb')
 
 Poznamky:
   * Vnitrne se pocita v UTC (kvuli prechodu na zimni cas); grafy a --od/--do
@@ -27,7 +33,7 @@ Poznamky:
     ktere HA ukládá jen pri zmene, se do konce prodlouzi poslední hodnotou.
   * LaTeX tabulky nepotrebuji balicek siunitx (stupne jako $^\\circ$C).
 
-Pridani cidla = jeden radek v seznamu 'sensors' dane veliciny.
+Pridani cidla = jeden radek v seznamu 'sensors' dane veliciny (nebo v SADY).
 Zavislosti: pip install pandas numpy matplotlib
 """
 import argparse
@@ -69,6 +75,22 @@ QUANTITIES = {
     },
 }
 
+# Alternativni sady cidel (jine nazvy entit v HA). Klic = hodnota --sada.
+SADY = {
+    "pcb": {
+        "teplota": [
+            ("S", "thread_sht40_teplomer_teplota", "SHT40 na desce"),
+            ("A", "alpstuga_air_quality_monitor_teplota", "ALPSTUGA (SEN63C)"),
+            ("F", "timmerflotte_temp_hmd_sensor_teplota", "TIMMERFLOTTE"),
+        ],
+        "vlhkost": [
+            ("S", "thread_sht40_teplomer_vlhkost_vzduchu", "SHT40 na desce"),
+            ("A", "alpstuga_air_quality_monitor_vlhkost", "ALPSTUGA (SEN63C)"),
+            ("F", "timmerflotte_temp_hmd_sensor_vlhkost", "TIMMERFLOTTE"),
+        ],
+    },
+}
+
 
 def read_csv(path):
     df = pd.read_csv(path)
@@ -83,7 +105,7 @@ def load(t, v, ent, sensors):
         m = ent.str.contains(key.lower()).to_numpy()
         if not m.any():
             sys.exit(f"V CSV nenalezena entita obsahujici '{key}' "
-                     f"(upravte QUANTITIES).")
+                     f"(upravte QUANTITIES nebo SADY).")
         s = pd.Series(v.to_numpy()[m], index=pd.DatetimeIndex(t.to_numpy()[m]))
         s = s[~s.index.duplicated(keep="last")].sort_index()
         out[code] = s
@@ -249,7 +271,7 @@ def tex_num(v, p=2):
     return "$" + s.replace(".", "{,}") + "$"
 
 
-def latex_table(rows, q, cfg, suffix, extra, ref_name, all_pairs):
+def latex_table(rows, q, cfg, suffix, extra, ref_name, all_pairs, label_prefix=""):
     ut = cfg["unit_tex"]
     tol = str(cfg["tol"]).replace(".", "{,}")
     what = ("rozdíl prvního a druhého čidla" if all_pairs
@@ -259,7 +281,7 @@ def latex_table(rows, q, cfg, suffix, extra, ref_name, all_pairs):
          r"\small",
          r"\setlength{\tabcolsep}{4pt}",
          rf"\caption{{Porovnání čidel ({q}), {what}{extra}}}",
-         rf"\label{{tab:porovnani-{q}{suffix}}}",
+         rf"\label{{tab:porovnani{label_prefix}-{q}{suffix}}}",
          r"\resizebox{\textwidth}{!}{%",
          r"\begin{tabular}{lrrrrrrr}",
          r"\hline",
@@ -285,6 +307,7 @@ def process(q, cfg, t, v, ent, a, out):
     if a.ref not in codes:
         sys.exit(f"Referencni cidlo '{a.ref}' neni v seznamu: {codes}")
     pairs = make_pairs(codes, a.ref, a.vsechny_dvojice)
+    label_prefix = "" if a.sada == "puvodni" else f"-{a.sada}"
     start = local_ts(a.od) if a.od else None
     end = local_ts(a.do) if a.do else None
     R = align(load(t, v, ent, cfg["sensors"]), start, end)
@@ -321,7 +344,7 @@ def process(q, cfg, t, v, ent, a, out):
             out / f"souhrn_{q}{suffix}.csv")
         (out / f"tabulka_{q}{suffix}.tex").write_text(
             latex_table(rows, q, cfg, suffix, extra, names[a.ref],
-                        a.vsechny_dvojice), encoding="utf-8")
+                        a.vsechny_dvojice, label_prefix), encoding="utf-8")
         print(f"--- {q}{suffix or ' (vse)'} ---")
         for n_, r in rows:
             print(f"  {n_}: prumer {r['mean']:+.2f} {cfg['unit']}, "
@@ -338,10 +361,16 @@ def main():
     ap.add_argument("--ustaleni", type=float, default=0.0)
     ap.add_argument("--ref", default="S")
     ap.add_argument("--vsechny-dvojice", action="store_true")
-    ap.add_argument("--vystup", default=str(HERE / "output"))
+    ap.add_argument("--sada", choices=["puvodni"] + list(SADY), default="puvodni")
+    ap.add_argument("--vystup", default=None)
     a = ap.parse_args()
     if not Path(a.csv).exists():
         sys.exit(f"CSV nenalezeno: {a.csv}")
+    if a.sada != "puvodni":
+        for q in QUANTITIES:
+            QUANTITIES[q]["sensors"] = SADY[a.sada][q]
+    if a.vystup is None:
+        a.vystup = str(HERE / ("output" if a.sada == "puvodni" else f"output_{a.sada}"))
     out = Path(a.vystup)
     out.mkdir(parents=True, exist_ok=True)
     t, v, ent = read_csv(a.csv)
