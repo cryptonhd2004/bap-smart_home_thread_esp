@@ -7,7 +7,7 @@ Standard IEEE 802.15.4 definuje fyzickou vrstvu (PHY) a vrstvu řízení příst
 
 
 \section{Thread}
-Thread je síťový protokol založený na IPv6, určený pro zařízení internetu věcí
+Thread je síťový protokol založený na IPv6, určený pro zařízení IoT
 s~nízkou spotřebou, která komunikují v~mesh síti podle standardu
 IEEE~802.15.4~\cite{openthread-primer}. Na rozdíl od protokolů ZigBee nebo
 Z-Wave je Thread na těchto technologiích nezávislý a přenáší přímo pakety
@@ -20,22 +20,19 @@ K~přenosu paketů IPv6 přes rádio IEEE~802.15.4 slouží adaptační vrstva
 skládání a také kompresi hlaviček, protože rámec 802.15.4 je podstatně menší
 než minimální jednotka přenosu IPv6~\cite{thread-6lowpan}. Směrování mezi
 směrovači probíhá podle tabulky nejbližšího dalšího skoku, kterou si směrovače
-vyměňují pomocí protokolu MLE; síť může obsahovat nejvýše 32 aktivních
+vyměňují pomocí protokolu MLE. Síť může obsahovat nejvýše 32 aktivních
 směrovačů~\cite{silabs-thread}.
 
 Zařízení v~síti Thread mají jednu ze dvou rolí. Směrovač (Router) předává
-pakety ostatním zařízením a má vysílač trvale zapnutý. Koncové zařízení
+pakety ostatním zařízením a má přijímač trvale aktivní. Koncové zařízení
 (End Device) komunikuje s~jedním směrovačem, který je jeho rodičem, a nepředává
-cizí pakety; proto může vysílač vypínat a šetřit energii~\cite{openthread-roles}.
+cizí pakety. Proto může rádio vypínat a šetřit energii~\cite{openthread-roles}.
 Podle výbavy se zařízení dělí na plnohodnotná (FTD) a minimální (MTD).
-Plnohodnotné zařízení má rádio stále zapnuté, a může tedy pracovat jako
-směrovač. Minimální zařízení všechny zprávy posílá svému rodiči a dělí se
-na MED s~trvale zapnutým rádiem a SED, které se probouzí jen občas, aby se
-zeptalo rodiče na čekající zprávy~\cite{openthread-roles}. Role Leader
-zastává vždy jeden směrovač v~každém oddílu sítě; je volen dynamicky
-a spravuje množinu směrovačů a síťovou konfiguraci~\cite{openthread-roles}.
+Plnohodnotné zařízení má rádio inicializované a přijímač trvale aktivní, vysílač je v~pohotovostním režimu a vysílá jen při odesílání zpráv, a může tedy pracovat jako směrovač. Minimální zařízení všechny zprávy posílá svému rodiči a dělí se
+na MED s~trvale zapnutým rádiem a SED, které se probouzí jen v~pravidelných intervalech (perioda dotazování je v~této práci 5~s v~režimu SIT a 20~s v~režimu LIT, tab.~\ref{tab:vypinac-icd}), aby se zeptalo rodiče na čekající zprávy~\cite{openthread-roles}. Role Leader
+zastává vždy jeden směrovač v každém oddílu sítě, který je volen dynamicky a spravuje množinu směrovačů a síťovou konfiguraci~\cite{openthread-roles}.
 Síť může obsahovat nejvýše 32 směrovačů a každý z~nich smí mít až
-511 koncových zařízení; Thread se snaží udržovat počet směrovačů mezi 16 a 23
+511 koncových zařízení. Thread se snaží udržovat počet směrovačů mezi 16 a 23
 tím, že povyšuje zařízení způsobilá k~roli směrovače (REED)~\cite{openthread-roles}.
 
 Spojení sítě Thread s~ostatními sítěmi IP, například s~Wi-Fi nebo
@@ -51,9 +48,9 @@ jako směrovač, zatímco vypínač je minimální zařízení (MTD).
 
 Zařízení napájené z baterie nemůže mít rádio trvale zapnuté. V síti Thread tento požadavek řeší role spícího koncového zařízení (SED), které se probouzí jen občas, aby se zeptalo rodičovského směrovače na čekající zprávy~\cite{openthread-roles}. Na úrovni aplikačního protokolu Matter tomu odpovídá zařízení typu ICD (Intermittently Connected Device), které není dostupné trvale, ale jen v určitých časových oknech. Jeho chování popisují atributy clusteru ICD Management~\cite{espressif-icd-app}.
 
-Příklad \texttt{icd\_app} z balíku ESP-Matter rozlišuje dva režimy: SIT (Short Idle Time) a LIT (Long Idle Time). Liší se hodnotami parametrů dotazování, zejména intervalem pomalého dotazování (\textit{Slow Polling Interval}) a dobou klidového režimu (\textit{Idle Mode Duration}); jejich hodnoty jsou uvedeny v tab.~\ref{tab:vypinac-icd}. Režim LIT se podle dokumentace příkladu chová jako SIT, dokud nemá alespoň jednu registraci klienta v clusteru ICD Management~\cite{espressif-icd-app}.
+Příklad \texttt{icd\_app} z balíku ESP-Matter rozlišuje dva režimy: SIT (Short Idle Time) a LIT (Long Idle Time). Liší se hodnotami parametrů dotazování, zejména intervalem pomalého dotazování (\textit{Slow Polling Interval}) a dobou klidového režimu (\textit{Idle Mode Duration}). Jejich hodnoty jsou uvedeny v tab.~\ref{tab:vypinac-icd}. Režim LIT se podle dokumentace příkladu chová jako SIT, dokud nemá alespoň jednu registraci klienta v clusteru ICD Management~\cite{espressif-icd-app}.
 
-Úspora energie závisí také na režimu spánku procesoru. ESP-IDF rozlišuje light sleep a deep sleep, které se liší rozsahem odpojení čipu a způsobem probuzení~\cite{espressif-sleep-modes}. Zařízení, které musí zůstat členem sítě Thread, využívá light sleep; volba režimu pro vypínač je popsána v kap.~\ref{sec:vypinac-platforma}.
+Úspora energie závisí také na režimu spánku procesoru. ESP-IDF rozlišuje light sleep a deep sleep, které se liší rozsahem odpojení čipu a způsobem probuzení~\cite{espressif-sleep-modes}. Zařízení, které musí zůstat členem sítě Thread, využívá light sleep. Volba režimu pro vypínač je popsána v kap.~\ref{sec:vypinac-platforma}.
 
 \section{Matter}
 Matter je aplikační protokol, který běží nad vrstvou IP a sjednocuje způsob,
@@ -61,7 +58,7 @@ jakým zařízení různých výrobců popisují své schopnosti a přijímají 
 \cite{csa-matter}. Podkladovou síť tvoří Wi-Fi, Ethernet nebo Thread
 \cite{csa-matter-arrives}. Zařízení se v Matteru popisuje hierarchickým
 datovým modelem. Nejvyšším prvkem je uzel (node), který obsahuje jeden nebo
-více koncových bodů (endpoint). Každý koncový bod představuje jednu funkci
+více endpointů. Každý endpoint představuje jednu funkci
 zařízení a skládá se z clusterů. Cluster sdružuje atributy, příkazy a události
 jedné vlastnosti: atribut udává stav nebo konfiguraci, například zda světlo
 svítí, příkaz je akce, kterou lze nad clusterem provést, a událost je záznam
@@ -170,8 +167,7 @@ Role zařízení se nastavuje parametrem \texttt{device\_type}: FTD je zařízen
 způsobilé k~povýšení na směrovač a MTD takové povýšení nemůže
 získat~\cite{esphome-openthread}. Nastavením periody dotazování (\texttt{poll\_period})
 se minimální zařízení chová jako spící koncové zařízení~\cite{esphome-openthread}.
-Pro propojení sítě Thread s~ostatními sítěmi je potřeba hraniční směrovač;
-ESP32 s~nástrojem ESPHome může tuto roli také převzít~\cite{esphome-openthread}.
+Pro propojení sítě Thread s~ostatními sítěmi je potřeba hraniční směrovač. Tuto roli může převzít také ESP32 s~nástrojem ESPHome~\cite{esphome-openthread}.
 
 \subsection{ESP-IDF a ESP-Matter}
 
@@ -186,8 +182,7 @@ rovněž ESP-IDF, a může proto využít stejné knihovny.
 \subsection{Komponenta esphome-matter}
 
 Komponenta \texttt{esphome-matter} přidává do nástroje ESPHome podporu
-protokolu Matter 1.6 a podporuje čipy ESP32 s~frameworkem ESP-IDF; framework
-Arduino nepodporuje~\cite{esphome-matter}. Je založena na balíku ESP-Matter,
+protokolu Matter 1.6 a podporuje čipy ESP32 s frameworkem ESP-IDF, ale framework Arduino nepodporuje~\cite{esphome-matter}. Je založena na balíku ESP-Matter,
 takže funkce, které nejsou podporovány v~něm, nemůže podporovat ani
 tato komponenta~\cite{esphome-matter}. Matter lze provozovat nad Wi-Fi
 i nad Threadem, pro Thread je potřeba komponenta \texttt{openthread}
@@ -259,8 +254,7 @@ domovský hub, kterým může být HomePod nebo Apple TV~\cite{apple-home-hub}. 
 využívající Thread vyžaduje hub s~podporou Thread, například HomePod mini nebo
 Apple TV 4K (3. generace) Wi-Fi + Ethernet, případně podporovaný hraniční směrovač
 třetí strany~\cite{apple-home-hub}. Od verze systému iOS~18 lze příslušenství
-Matter přidat do aplikace Domácnost i bez domovského hubu, pro nejlepší
-funkci však společnost Apple hub doporučuje~\cite{apple-matter-pair}.
+Matter přidat do aplikace Domácnost i bez domovského hubu, pro nejlepší funkci však společnost Apple doporučuje domovský hub zřídit~\cite{apple-matter-pair}.
 
 \subsection{Samsung SmartThings}
 
