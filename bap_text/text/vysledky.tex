@@ -134,7 +134,7 @@ Tlačítko BOOT (\texttt{GPIO9}) slouží k~obnovení továrního nastavení Mat
 
 \subsubsection{Výběr světelného prvku}
 
-Jako světelný prvek byla zvolena adresovatelná LED WS2812B. Obsahuje
+Jako světelný prvek byla zvolena adresovatelná LED NeoPiixel. Obsahuje
 v~jednom pouzdře 5050 tři LED (červenou, zelenou a modrou) a řídicí obvod,
 který přijímá data po jednom vodiči rychlostí 800~kb/s~\cite{worldsemi-ws2812b}.
 Barva každé diody je zadána 24 bity v~pořadí zelená, červená, modrá,
@@ -713,7 +713,8 @@ Zapojení modulu XIAO ESP32-C6 je na obr.~\ref{fig:tlacitko-esp}, filtr
 pro potlačení zákmitů tlačítka na obr.~\ref{fig:tlacitko-debounce}, dělič pro
 měření napětí baterie na obr.~\ref{fig:tlacitko-adc} a konektory pro
 akumulátor na obr.~\ref{fig:tlacitko-baterie}.
-
+Modul XIAO obsahuje nabíjecí obvod akumulátoru, takže na desce není další
+ochranný ani nabíjecí obvod.
 \begin{figure}[ht]
 \centering
 \includegraphics[width=0.8\textwidth]{obrazky/tlacitko/zapojeni_esp}
@@ -742,5 +743,3 @@ akumulátor na obr.~\ref{fig:tlacitko-baterie}.
 \label{fig:tlacitko-baterie}
 \end{figure}
 
-Modul XIAO obsahuje nabíjecí obvod akumulátoru, takže na desce není další
-ochranný ani nabíjecí obvod.
