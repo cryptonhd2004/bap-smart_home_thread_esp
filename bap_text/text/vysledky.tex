@@ -134,7 +134,7 @@ Tlačítko BOOT (\texttt{GPIO9}) slouží k~obnovení továrního nastavení Mat
 
 \subsubsection{Výběr světelného prvku}
 
-Jako světelný prvek byla zvolena adresovatelná LED NeoPiixel. Obsahuje
+Jako světelný prvek byla zvolena adresovatelná LED NeoPixel. Obsahuje
 v~jednom pouzdře 5050 tři LED (červenou, zelenou a modrou) a řídicí obvod,
 který přijímá data po jednom vodiči rychlostí 800~kb/s~\cite{worldsemi-ws2812b}.
 Barva každé diody je zadána 24 bity v~pořadí zelená, červená, modrá,
@@ -598,16 +598,18 @@ GND & GND & J1 pin 4, testovací bod TP2 \\
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.6\textwidth]{obrazky/teplomer/konektor_pro_sht40}
-\caption{Konektor pro připojení modulu s~čidlem SHT40}
-\label{fig:teplomer-sht40}
-\end{figure}
-
-\begin{figure}[H]
+\begin{minipage}[b]{0.48\textwidth}
 \centering
-\includegraphics[width=0.5\textwidth]{obrazky/teplomer/i2c_pullup}
-\caption{Pull-up rezistory sběrnice I2C}
-\label{fig:teplomer-pullup}
+\includegraphics[width=0.95\linewidth]{obrazky/teplomer/konektor_pro_sht40}\\[2mm]
+\small a) konektor pro modul s~čidlem SHT40
+\end{minipage}\hfill
+\begin{minipage}[b]{0.48\textwidth}
+\centering
+\includegraphics[width=0.95\linewidth]{obrazky/teplomer/i2c_pullup}\\[2mm]
+\small b) pull-up rezistory sběrnice I2C
+\end{minipage}
+\caption{Zapojení čidla SHT40 na desce teploměru}
+\label{fig:teplomer-sht40}\label{fig:teplomer-pullup}
 \end{figure}
 
 
@@ -641,11 +643,7 @@ Data LED (5~V) & J2 pin 2 & strana 5~V převodníku \\
 \end{tabular}
 \end{table}
 
-Zapojení modulu XIAO ESP32-C6 je na obr.~\ref{fig:svetlo-esp}, konektory pro
-napájení a LED pásek na obr.~\ref{fig:svetlo-konektory}, převodník úrovní
-na obr.~\ref{fig:svetlo-level} a vyrovnávací kondenzátory na
-obr.~\ref{fig:svetlo-kondenzatory}.
-
+Zapojení modulu XIAO ESP32-C6 je na obr.~\ref{fig:svetlo-esp}, konektory pro napájení a LED pásek na obr.~\ref{fig:svetlo-konektory}a, vyrovnávací kondenzátory napájecích větví na obr.~\ref{fig:svetlo-kondenzatory}b a převodník úrovní na obr.~\ref{fig:svetlo-level}.
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.8\textwidth]{obrazky/svetlo/zapojeni_esp}
@@ -655,9 +653,18 @@ obr.~\ref{fig:svetlo-kondenzatory}.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.7\textwidth]{obrazky/svetlo/konektory_pro_pripojeni_napajeni_a_svetla}
-\caption{Konektory pro připojení napájení a LED pásku}
-\label{fig:svetlo-konektory}
+\begin{minipage}[b]{0.48\textwidth}
+\centering
+\includegraphics[width=0.95\linewidth]{obrazky/svetlo/konektory_pro_pripojeni_napajeni_a_svetla}\\[2mm]
+\small a) konektory pro napájení a LED pásek
+\end{minipage}\hfill
+\begin{minipage}[b]{0.48\textwidth}
+\centering
+\includegraphics[width=0.95\linewidth]{obrazky/svetlo/vyrovnavaci_kondenzatory}\\[2mm]
+\small b) vyrovnávací kondenzátory větví 5~V a 3,3~V
+\end{minipage}
+\caption{Napájení desky světla}
+\label{fig:svetlo-konektory}\label{fig:svetlo-kondenzatory}
 \end{figure}
 
 \begin{figure}[H]
@@ -667,12 +674,7 @@ obr.~\ref{fig:svetlo-kondenzatory}.
 \label{fig:svetlo-level}
 \end{figure}
 
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.6\textwidth]{obrazky/svetlo/vyrovnavaci_kondenzatory}
-\caption{Vyrovnávací kondenzátory napájecích větví 5~V a 3,3~V}
-\label{fig:svetlo-kondenzatory}
-\end{figure}
+
 
 
 Piny 3 až 6 zásuvky J1 jsou nezapojeny. Ostatní vývody modulu XIAO kromě
