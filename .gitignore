@@ -19,10 +19,12 @@
 *.bcf
 *.run.xml
 
+
 # ===== LaTeX: vygenerovaná PDF =====
 # Odkomentujte, pokud nechcete PDF v repozitáři
 # bap_text/sablona-prace.pdf
 # bap_text/sablona-obhaj.pdf
+
 
 # ===== KiCad =====
 *-backups/
@@ -39,9 +41,11 @@ fp-info-cache
 fp-lib-table.bak
 sym-lib-table.bak
 
+
 # ===== Zálohy a archivy =====
 backup.zip
 *.zip
+
 
 # ===== ESP-IDF / PlatformIO / ESPHome =====
 build/
@@ -52,6 +56,11 @@ dependencies.lock
 .pio/
 __pycache__/
 secrets.yaml
+.cache/               
+.clangd/               
+compile_commands.json  
+*.pyc                  
+
 
 # ===== Editory a OS =====
 .vscode/

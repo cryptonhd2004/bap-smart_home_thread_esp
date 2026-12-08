@@ -745,3 +745,75 @@ ochranný ani nabíjecí obvod.
 \label{fig:tlacitko-baterie}
 \end{figure}
 
+\section{Desky plošných spojů}
+\label{sec:dps}
+
+Pro všechna tři zařízení byly v~programu KiCad navrženy desky plošných spojů, jejichž zapojení je popsáno v~kap.~\ref{sec:schema-teplomer} a v~následujících kapitolách o~schématech. Přehled všech tří desek ve formě 3D renderu je na obr.~\ref{fig:dps-render}. Projekty KiCad jsou součástí elektronické přílohy.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1\textwidth]{obrazky/render_pcb}
+\caption{3D render navržených desek plošných spojů}
+\label{fig:dps-render}
+\end{figure}
+
+
+\subsection{Deska čidla teploty}
+
+Deska teploměru nese modul XIAO ESP32-C6, konektor pro modul s~čidlem SHT40 a dva pull-up rezistory sběrnice I2C. Přední a zadní strana osazené desky je na obr.~\ref{fig:dps-teplomer-foto}.
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[b]{0.48\textwidth}
+\centering
+\includegraphics[width=0.95\linewidth]{obrazky/teplomer/pcb_front}\\[2mm]
+\small a) přední strana
+\end{minipage}\hfill
+\begin{minipage}[b]{0.48\textwidth}
+\centering
+\includegraphics[width=0.95\linewidth]{obrazky/teplomer/pcb_back}\\[2mm]
+\small b) zadní strana
+\end{minipage}
+\caption{Osazená deska čidla teploty}
+\label{fig:dps-teplomer-foto}
+\end{figure}
+
+\subsection{Deska chytrého světla}
+
+Deska světla obsahuje modul XIAO ESP32-C6, převodník úrovní s~tranzistorem BSS138, vyrovnávací kondenzátory napájecích větví a konektory pro připojení napájení a LED pásku. Přední a zadní strana osazené desky je na obr.~\ref{fig:dps-svetlo-foto}.
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[b]{0.48\textwidth}
+\centering
+\includegraphics[width=0.95\linewidth]{obrazky/svetlo/pcb_front}\\[2mm]
+\small a) přední strana
+\end{minipage}\hfill
+\begin{minipage}[b]{0.48\textwidth}
+\centering
+\includegraphics[width=0.95\linewidth]{obrazky/svetlo/pcb_back}\\[2mm]
+\small b) zadní strana
+\end{minipage}
+\caption{Osazená deska chytrého světla}
+\label{fig:dps-svetlo-foto}
+\end{figure}
+
+\subsection{Deska vypínače}
+
+Deska vypínače obsahuje modul XIAO ESP32-C6, dvě tlačítka s~filtrem RC, dělič pro měření napětí baterie a konektory pro akumulátor. Přední a zadní strana osazené desky je na obr.~\ref{fig:dps-tlacitko-foto}.
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[b]{0.48\textwidth}
+\centering
+\includegraphics[width=0.95\linewidth]{obrazky/tlacitko/pcb_front}\\[2mm]
+\small a) přední strana
+\end{minipage}\hfill
+\begin{minipage}[b]{0.48\textwidth}
+\centering
+\includegraphics[width=0.95\linewidth]{obrazky/tlacitko/pcb_back}\\[2mm]
+\small b) zadní strana
+\end{minipage}
+\caption{Osazená deska vypínače}
+\label{fig:dps-tlacitko-foto}
+\end{figure}
