@@ -10,7 +10,7 @@ Pro všechny tři prvky chytré domácnosti byl zvolen vývojový modul Xiao ESP
 
 Bylo porovnáno několik běžně dostupných čidel teploty a relativní vlhkosti z~hlediska systematické odchylky, rozptylu a lineárnosti odezvy. Jako referenční bylo použito čidlo SHT40~\cite{sensirion-sht4x}, vůči kterému byla vyhodnocena čidla SEN63C, které je součástí komerčního chytrého senzoru IKEA ALPSTUGA~\cite{sensirion-sen6x,sensirion-alpstuga,ikea-alpstuga}, dále DHT11~\cite{aosong-dht11}, BMP180~\cite{bosch-bmp180} a IKEA TIMMERFLOTTE~\cite{ikea-timmerflotte}. Čidlo BMP180 bylo hodnoceno pouze z~hlediska teploty.
 
-\begin{table}[ht]
+\begin{table}[H]
 \centering
 \small
 \setlength{\tabcolsep}{4pt}
@@ -37,7 +37,7 @@ TIMMERFLOTTE & 3292 & $-0{,}52$ & $0{,}07$ & $-0{,}66$ až $-0{,}39$ & $0{,}53$ 
 \end{minipage}
 \end{table}
 
-\begin{table}[ht]
+\begin{table}[H]
 \centering
 \small
 \setlength{\tabcolsep}{4pt}
@@ -65,7 +65,7 @@ TIMMERFLOTTE & 2882 & $-6{,}21$ & $0{,}87$ & $-7{,}92$ až $-4{,}50$ & $6{,}27$ 
 
 Rozdíly teploty jednotlivých čidel vůči SHT40 jsou znázorněny na obr.~\ref{fig:bland-altman-teplota}. Každý bod představuje jedno párové měření, vodorovné čáry vyznačují střední rozdíl $\bar{d}$ a meze shody $\bar{d} \pm 1{,}96\,s_d$~\cite{bland-altman-1986}. Čidla se od SHT40 liší především systematicky: střední rozdíl teploty se pohybuje od $-0{,}74$ do $0{,}19\ ^\circ\mathrm{C}$, zatímco směrodatná odchylka rozdílů nepřesahuje $0{,}18\ ^\circ\mathrm{C}$ (tab.~\ref{tab:porovnani-teplota_klid}). U vlhkosti je systematická odchylka výrazně větší: čidla SEN63C a TIMMERFLOTTE ukazují v~průměru o~$8{,}86$, respektive $6{,}21\ \%\mathrm{RH}$ méně než SHT40 a žádné jejich měření nezapadá do tolerance $3{,}0\ \%\mathrm{RH}$, zatímco čidlo DHT11 ji splňuje v~$99{,}9\ \%$ případů (tab.~\ref{tab:porovnani-vlhkost_klid}).
 
-\begin{figure}[ht]
+\begin{figure}[H]
 \centering
 \includegraphics[width=1\textwidth]{obrazky/teplomer/bland_altman_teplota_klid}
 \caption{Rozdíl teploty čidel a referenčního SHT40 (jen klidné minuty), střední rozdíl a meze shody}
@@ -82,7 +82,7 @@ Firmware teploměru je popsán konfigurací ve formátu YAML pro nástroj ESPHom
 
 Testovací konfigurace sloužila k~porovnání čidel (kap.~\ref{sec:vyber-cidla}) a obsahuje všechna tři čidla: BMP180 a SHT40 připojená ke sběrnici I2C (SDA na \texttt{GPIO22}, SCL na \texttt{GPIO23}) a DHT11 na vstupu \texttt{GPIO2}. Hodnoty se čtou každých 30~s (BMP180) nebo 60~s (SHT40 a DHT11). Každá veličina je v~Matteru publikována na samostatném endpointu (tab.~\ref{tab:endpointy}), takže ovladač vidí všechna čidla jako nezávislá zařízení.
 
-\begin{table}[ht]
+\begin{table}[H]
 \centering
 \small
 \caption{Endpointy testovací konfigurace teploměru}
@@ -106,7 +106,7 @@ Endpoint & Veličina & Zdroj \\
 
 Výsledné zařízení je osazeno pouze čidlem SHT40, které je k~desce připojeno modulem LaskaKit přes konektor. Pull-up rezistory sběrnice I2C jsou na desce teploměru (kap.~\ref{sec:schema-teplomer}). Čidlo je připojeno ke sběrnici I2C na vývodech \texttt{GPIO21} (SDA) a \texttt{GPIO22} (SCL), tedy na pinech D3 a D4 modulu XIAO. V~testovací konfiguraci byly použity vývody \texttt{GPIO22} a \texttt{GPIO23}, protože čidla byla zapojena na nepájivém poli. Čidlo má adresu \texttt{0x44}, přesnost nastavenou na \texttt{High} a čte se každých 10~s. Teplota a relativní vlhkost jsou v~Matteru publikovány na samostatných endpointech (tab.~\ref{tab:teplomer-endpointy}).
 
-\begin{table}[ht]
+\begin{table}[H]
 \centering
 \small
 \caption{Endpointy výsledné konfigurace teploměru}
@@ -123,7 +123,7 @@ Endpoint & Veličina & Zdroj \\
 
 Tlačítko BOOT (\texttt{GPIO9}) slouží k~obnovení továrního nastavení Matteru: podržení po dobu 5 až 30~s spustí factory reset, kratší stisk nic nedělá. Párovací kód se po spuštění zobrazí v~logu a je dostupný i~z~textového čidla komponenty \texttt{matter}~\cite{esphome-matter}. Nastavení sítě Thread je součástí konfigurace, takže zařízení nevyužívá komisionování přes BLE~\cite{esphome-matter}. Zařízení používá testovací identifikátory výrobce a produktu (0xFFF1 a 0x8000). Zobrazení zařízení a obou měřených veličin v~Home Assistantu je na obr.~\ref{fig:teplomer-hass}.
 
-\begin{figure}[ht]
+\begin{figure}[H]
 \centering
 \includegraphics[width=1\textwidth]{obrazky/teplomer/hass_dukaz_teplomeru_neg_cut}
 \caption{Čidlo teploty v~Home Assistantu}
@@ -160,7 +160,7 @@ Světlo je v~Matteru publikováno jako Extended Color Light s~identifikátorem t
 
 Konfigurace je zapsána v~souboru YAML pro nástroj ESPHome s~externí komponentou \texttt{esphome-matter}~\cite{esphome-matter}. Počet diod (185) a mez proudu (2\,500~mA) jsou uloženy jako proměnné na začátku souboru, takže je lze změnit na jednom místě. Diody WS2812B jsou buzeny periferií RMT na vývodu \texttt{GPIO18} s~pořadím barev GRB, přechody mezi stavy trvají 250~ms. Parametry odhadu odběru, který nástroj ESPHome používá k~omezení celkového proudu~\cite{esphome-light}, jsou v~tabulce~\ref{tab:svetlo-odhad}.
 
-\begin{table}[ht]
+\begin{table}[H]
 \centering
 \small
 \caption{Parametry odhadu odběru diody WS2812B v~konfiguraci}
@@ -185,7 +185,7 @@ Při plném jasu bílé barvy odhad udává pro jednu diodu $16 + 11 + 15 + 0{,}
 tedy přibližně 32~\%, což odpovídá hodnotě uvedené v~předchozí kapitole. Při zjednodušeném odhadu 60~mA na diodu vychází $185 \cdot 60 = 11\,100\ \mathrm{mA}$ a omezení na přibližně 22,5~\%.
 Světlo je v~Matteru publikováno na endpointu 1 jako Extended Color Light. Na endpointu 2 je publikován odhadovaný odběr LED, který se počítá každých 10~s a je předáván přes cluster Flow Measurement. Pro takový údaj neexistuje v~komponentě specializovaný typ, a proto je cluster použit jen jako nosič hodnoty.
 Tlačítko BOOT (\texttt{GPIO9}) provede factory reset Matteru po podržení po dobu 3~s. Konfigurace dále obsahuje tlačítko pro restart, vypnuté tlačítko pro factory reset a textové čidlo s~párovacím kódem. Zařízení používá testovací identifikátory výrobce (0xFFF1) a produktu (0x8001). Ovládání světla v~Home Assistantu je na obr.~\ref{fig:svetlo-hass}.
-\begin{figure}[ht]
+\begin{figure}[H]
 \centering
 \includegraphics[width=1\textwidth]{obrazky/svetlo/hass_dukaz_svetla_neg_cut}
 \caption{Chytré světlo v~Home Assistantu}
@@ -252,7 +252,7 @@ použít jen piny LP/RTC \texttt{GPIO0} až \texttt{GPIO7}. Obě tlačítka jsou
 proto připojena na \texttt{GPIO1} a \texttt{GPIO2}. Zapojení vývodů shrnuje
 tabulka~\ref{tab:vypinac-piny}.
 
-\begin{table}[ht]
+\begin{table}[H]
 \centering
 \small
 \caption{Zapojení vývodů vypínače}
@@ -298,7 +298,7 @@ Firmware byl vyvíjen na systému Ubuntu 24.04 LTS. Použité verze nástrojů
 shrnuje tabulka~\ref{tab:vypinac-verze}. Verze ESP-IDF byla zvolena podle
 souboru \texttt{README.md} větve \texttt{release/v1.6} balíku ESP-Matter.
 
-\begin{table}[ht]
+\begin{table}[H]
 \centering
 \small
 \caption{Verze použitých nástrojů}
@@ -337,7 +337,7 @@ zařízení.
 \paragraph{Datový model.} Zařízení používá čtyři dynamické endpointy
 (tab.~\ref{tab:vypinac-endpointy}).
 
-\begin{table}[ht]
+\begin{table}[H]
 \centering
 \small
 \caption{Endpointy vypínače}
@@ -396,7 +396,7 @@ Prahy tohoto stavu jsou v~tabulce~\ref{tab:vypinac-prahy}. Procenta se vypočtou
 lineární interpolací mezi body klidové vybíjecí křivky jednočlánkového Li-Po
 akumulátoru (tab.~\ref{tab:vypinac-krivka}).
 
-\begin{table}[ht]
+\begin{table}[H]
 \centering
 \small
 \caption{Prahy atributu \texttt{BatChargeLevel}}
@@ -412,7 +412,7 @@ pod 3\,300~mV & Critical (2) \\
 \end{tabular}
 \end{table}
 
-\begin{table}[ht]
+\begin{table}[H]
 \centering
 \small
 \caption{Vybíjecí křivka Li-Po akumulátoru použitá pro výpočet stavu nabití}
@@ -437,7 +437,7 @@ vyšší než klidové, a proto jsou procenta jen orientační.
 Konfigurace je rozdělena do vrstvených souborů \texttt{sdkconfig.defaults*}. Základní profil (SIT, úroveň logování WARN) nastavuje roli MTD, light sleep s~vypínáním flash paměti a periferií a vypnuté IPv4 (tab.~\ref{tab:vypinac-sdkconfig}). Další profily přidávají režim LIT, vypnutí konzole a logů pro měření a ladicí sestavení. Při přepínání profilů je nutné před sestavením smazat soubor \texttt{sdkconfig}, jinak se nové výchozí hodnoty na již nastavené symboly neuplatní.
 
 
-\begin{table}[ht]
+\begin{table}[H]
 \centering
 \small
 \caption{Klíčové volby základního profilu (výběr)}
@@ -470,7 +470,7 @@ Management~\cite{espressif-icd-app}. Parametry obou režimů shrnuje
 tabulka~\ref{tab:vypinac-icd}. Prodloužení intervalu pomalého dotazování
 ovlivňuje jen latenci zpráv přicházejících od ovladače. Událost po stisku tlačítka se odešle okamžitě, protože změna úrovně na vstupním pinu tlačítka (interrupt) probudí procesor z~light sleepu, aniž by čekal na dotaz rodiče.
 
-\begin{table}[ht]
+\begin{table}[H]
 \centering
 \small
 \caption{Parametry ICD v~režimech SIT a LIT~\cite{espressif-icd-app}}
@@ -492,7 +492,7 @@ Idle Mode Duration & 60~s & 600~s \\
 
 Velikosti sestavených obrazů porovnává tabulka~\ref{tab:vypinac-velikost}. Velikost oddílu OTA je 1\,920~KiB.
 
-\begin{table}[ht]
+\begin{table}[H]
 \centering
 \small
 \caption{Velikost firmwaru a obsazení paměti}
@@ -527,14 +527,14 @@ podržení postupně mění jas do uvolnění.
 
 Zařízení v~Home Assistantu je na obr.~\ref{fig:tlacitko-hass}.
 
-\begin{figure}[ht]
+\begin{figure}[H]
 \centering
 \includegraphics[width=1\textwidth]{obrazky/tlacitko/hass_dukaz_tlacitka_neg_cut}
 \caption{Bateriový vypínač v~Home Assistantu}
 \label{fig:tlacitko-hass}
 \end{figure}
 
-\begin{table}[ht]
+\begin{table}[H]
 \centering
 \small
 \caption{Průběh napětí baterie během 169hodinového provozního testu}
@@ -572,7 +572,7 @@ spojené se zemí. Napájení zajišťuje konektor USB-C modulu XIAO. Vývod 5~V
 modulu není na desce dále využit. Zapojení vývodů shrnuje
 tabulka~\ref{tab:teplomer-piny}.
 
-\begin{table}[ht]
+\begin{table}[H]
 \centering
 \small
 \caption{Zapojení konektoru J1 a vývodů modulu na desce teploměru}
@@ -589,21 +589,21 @@ GND & GND & J1 pin 4, testovací bod TP2 \\
 \end{tabular}
 \end{table}
 
-\begin{figure}[ht]
+\begin{figure}[H]
 \centering
 \includegraphics[width=0.8\textwidth]{obrazky/teplomer/zapojeni_esp}
 \caption{Zapojení modulu XIAO ESP32-C6 ve schématu teploměru}
 \label{fig:teplomer-esp}
 \end{figure}
 
-\begin{figure}[ht]
+\begin{figure}[H]
 \centering
 \includegraphics[width=0.6\textwidth]{obrazky/teplomer/konektor_pro_sht40}
 \caption{Konektor pro připojení modulu s~čidlem SHT40}
 \label{fig:teplomer-sht40}
 \end{figure}
 
-\begin{figure}[ht]
+\begin{figure}[H]
 \centering
 \includegraphics[width=0.5\textwidth]{obrazky/teplomer/i2c_pullup}
 \caption{Pull-up rezistory sběrnice I2C}
@@ -623,7 +623,7 @@ s~tranzistorem Q1 (BSS138) a rezistory R1 a R2 (10~k$\Omega$), dva elektrolytick
 kondenzátory C1 a C2 (470~\textmu F), tři testovací body a čtyři montážní
 otvory spojené se zemí. Zapojení uvádí tabulka~\ref{tab:svetlo-piny}.
 
-\begin{table}[ht]
+\begin{table}[H]
 \centering
 \small
 \caption{Zapojení konektorů a signálů desky světla}
@@ -646,28 +646,28 @@ napájení a LED pásek na obr.~\ref{fig:svetlo-konektory}, převodník úrovní
 na obr.~\ref{fig:svetlo-level} a vyrovnávací kondenzátory na
 obr.~\ref{fig:svetlo-kondenzatory}.
 
-\begin{figure}[ht]
+\begin{figure}[H]
 \centering
 \includegraphics[width=0.8\textwidth]{obrazky/svetlo/zapojeni_esp}
 \caption{Zapojení modulu XIAO ESP32-C6 ve schématu světla}
 \label{fig:svetlo-esp}
 \end{figure}
 
-\begin{figure}[ht]
+\begin{figure}[H]
 \centering
 \includegraphics[width=0.7\textwidth]{obrazky/svetlo/konektory_pro_pripojeni_napajeni_a_svetla}
 \caption{Konektory pro připojení napájení a LED pásku}
 \label{fig:svetlo-konektory}
 \end{figure}
 
-\begin{figure}[ht]
+\begin{figure}[H]
 \centering
 \includegraphics[width=0.6\textwidth]{obrazky/svetlo/level_shifter}
 \caption{Převodník úrovní s~tranzistorem BSS138}
 \label{fig:svetlo-level}
 \end{figure}
 
-\begin{figure}[ht]
+\begin{figure}[H]
 \centering
 \includegraphics[width=0.6\textwidth]{obrazky/svetlo/vyrovnavaci_kondenzatory}
 \caption{Vyrovnávací kondenzátory napájecích větví 5~V a 3,3~V}
@@ -715,28 +715,28 @@ měření napětí baterie na obr.~\ref{fig:tlacitko-adc} a konektory pro
 akumulátor na obr.~\ref{fig:tlacitko-baterie}.
 Modul XIAO obsahuje nabíjecí obvod akumulátoru, takže na desce není další
 ochranný ani nabíjecí obvod.
-\begin{figure}[ht]
+\begin{figure}[H]
 \centering
 \includegraphics[width=0.8\textwidth]{obrazky/tlacitko/zapojeni_esp}
 \caption{Zapojení modulu XIAO ESP32-C6 ve schématu vypínače}
 \label{fig:tlacitko-esp}
 \end{figure}
 
-\begin{figure}[ht]
+\begin{figure}[H]
 \centering
 \includegraphics[width=0.6\textwidth]{obrazky/tlacitko/debounce_tlacitka}
 \caption{Zapojení tlačítka s~filtrem pro potlačení zákmitů}
 \label{fig:tlacitko-debounce}
 \end{figure}
 
-\begin{figure}[ht]
+\begin{figure}[H]
 \centering
 \includegraphics[width=0.6\textwidth]{obrazky/tlacitko/mereni_napeti_baterie}
 \caption{Dělič pro měření napětí baterie}
 \label{fig:tlacitko-adc}
 \end{figure}
 
-\begin{figure}[ht]
+\begin{figure}[H]
 \centering
 \includegraphics[width=0.5\textwidth]{obrazky/tlacitko/konektory_pro_baterii}
 \caption{Konektory pro připojení akumulátoru}
