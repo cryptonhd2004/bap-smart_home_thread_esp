@@ -31,8 +31,7 @@ Podle výbavy se zařízení dělí na plnohodnotná (FTD) a minimální (MTD).
 Plnohodnotné zařízení má rádio inicializované a přijímač trvale aktivní, vysílač je v~pohotovostním režimu a vysílá jen při odesílání zpráv, a může tedy pracovat jako směrovač. Minimální zařízení všechny zprávy posílá svému rodiči a dělí se
 na MED s~trvale zapnutým rádiem a SED, které se probouzí jen v~pravidelných intervalech (perioda dotazování je v~této práci 5~s v~režimu SIT a 20~s v~režimu LIT, tab.~\ref{tab:vypinac-icd}), aby se zeptalo rodiče na čekající zprávy~\cite{openthread-roles}. Role Leader
 zastává vždy jeden směrovač v každém oddílu sítě, který je volen dynamicky a spravuje množinu směrovačů a síťovou konfiguraci~\cite{openthread-roles}.
-Síť může obsahovat nejvýše 32 směrovačů a každý z~nich smí mít až
-511 koncových zařízení. Thread se snaží udržovat počet směrovačů mezi 16 a 23
+Síť může obsahovat nejvýše 32 směrovačů. Každý směrovač smí mít až 511 koncových zařízení. Thread se snaží udržovat počet směrovačů mezi 16 a 23
 tím, že povyšuje zařízení způsobilá k~roli směrovače (REED)~\cite{openthread-roles}.
 
 Spojení sítě Thread s~ostatními sítěmi IP, například s~Wi-Fi nebo
@@ -176,8 +175,8 @@ Matter na čipech ESP32. Je postaven na otevřeném balíku Matter SDK
 (projekt connectedhomeip) a nabízí zjednodušené programové rozhraní,
 podporu běžných periferií a nástroje pro zabezpečení a výrobu~\cite{espressif-esp-matter}.
 Vývoj probíhá ve frameworku ESP-IDF, který je oficiálním vývojovým
-prostředím čipů ESP32~\cite{espressif-esp-matter}. ESPHome používá na čipech ESP32
-rovněž ESP-IDF, a může proto využít stejné knihovny.
+prostředím čipů ESP32~\cite{espressif-esp-matter}. ESPHome na čipech ESP32 rovněž používá framework ESP-IDF~\cite{esphome-openthread}.
+
 
 \subsection{Komponenta esphome-matter}
 
@@ -266,7 +265,7 @@ SmartThings je podle publikovaných zkušeností první platformou Matter,
 která umožňuje sjednotit síť Thread napříč hraničními
 směrovači~\cite{smartthings-thread}. 
 
-\section{Open Thread Border Router}
+\section{OpenThread Border Router}
 \label{sec:otbr}
 
 Hraniční směrovač (Border Router) Thread propojuje síť Thread s~jinými

@@ -8,7 +8,9 @@ Pro všechny tři prvky chytré domácnosti byl zvolen vývojový modul Xiao ESP
 \subsubsection{Výběr teplotního čidla}
 \label{sec:vyber-cidla}
 
-Bylo porovnáno několik běžně dostupných čidel teploty a relativní vlhkosti z~hlediska systematické odchylky, rozptylu a lineárnosti odezvy. Jako referenční bylo použito čidlo SHT40~\cite{sensirion-sht4x}, vůči kterému byla vyhodnocena čidla SEN63C, které je součástí komerčního chytrého senzoru IKEA ALPSTUGA~\cite{sensirion-sen6x,sensirion-alpstuga,ikea-alpstuga}, dále DHT11~\cite{aosong-dht11}, BMP180~\cite{bosch-bmp180} a IKEA TIMMERFLOTTE~\cite{ikea-timmerflotte}. Čidlo BMP180 bylo hodnoceno pouze z~hlediska teploty.
+Bylo porovnáno několik běžně dostupných čidel teploty a relativní vlhkosti z~hlediska systematické odchylky, rozptylu a lineárnosti odezvy. Jako referenční bylo použito čidlo SHT40~\cite{sensirion-sht4x}, vůči kterému byla vyhodnocena čidla SEN63C (součást komerčního chytrého senzoru IKEA ALPSTUGA~\cite{sensirion-sen6x,sensirion-alpstuga,ikea-alpstuga}), DHT11~\cite{aosong-dht11}, BMP180~\cite{bosch-bmp180} a IKEA TIMMERFLOTTE~\cite{ikea-timmerflotte}. Čidlo BMP180 bylo hodnoceno pouze z~hlediska teploty.
+
+Do statistik byly zahrnuty jen takzvané klidné minuty. Klidnou minutou se rozumí minuta, ve které se žádná z~porovnávaných hodnot nezměnila za předchozích 10 minut o~více než $0{,}15\ ^\circ\mathrm{C}$ u~teploty, respektive o~více než $1{,}0\ \%\mathrm{RH}$ u~vlhkosti. Tím se vyřadí rychlé změny, například při větrání, kdy se čidla s~rozdílnou časovou odezvou dočasně rozcházejí, a rozdíly pak vyjadřují především trvalou odchylku čidel.
 
 \begin{table}[H]
 \centering
@@ -134,7 +136,7 @@ Tlačítko BOOT (\texttt{GPIO9}) slouží k~obnovení továrního nastavení Mat
 
 \subsubsection{Výběr světelného prvku}
 
-Jako světelný prvek byla zvolena adresovatelná LED NeoPixel. Obsahuje
+Jako světelný prvek byla zvolena adresovatelná LED WS2812B, známá také pod označením NeoPixel. Obsahuje
 v~jednom pouzdře 5050 tři LED (červenou, zelenou a modrou) a řídicí obvod,
 který přijímá data po jednom vodiči rychlostí 800~kb/s~\cite{worldsemi-ws2812b}.
 Barva každé diody je zadána 24 bity v~pořadí zelená, červená, modrá,
@@ -151,7 +153,7 @@ Světlo je napájeno ze sítě, a může proto v~síti Thread pracovat jako smě
 
 \subsubsection{Napájení a omezení odběru}
 
-Světlo je určeno pro 185 adresovatelných LED, jejichž počet je v~konfiguraci nastavitelný. Jedna dioda WS2812B odebírá při plném jasu bílé barvy až 60~mA, zatímco při běžných animacích je odběr výrazně nižší a jako orientační hodnota se používá 20~mA~\cite{adafruit-neopixel}. Pro 185 diod to znamená odběr 11,1~A, respektive 3,7~A, tedy výkon 55,5~W, respektive 18,5~W při 5~V. Světlo je napájeno zdrojem 15~W (5~V, 3~A). Konektor USB-C bez protokolu USB Power Delivery přitom poskytuje nejvýše 5~V při 3~A~\cite{ti-usb-type-c}, takže zdroj nedokáže dodat plný odběr a firmware musí proud omezit. Nástroj ESPHome k~tomu nabízí odhad odběru podle barev a jasu pixelů a omezení celkového proudu, při jehož překročení jsou hodnoty všech pixelů zmenšeny o~stejný poměr~\cite{esphome-light}. Mez byla nastavena na 2\,500~mA, čímž zůstává rezerva pro mikrokontrolér a toleranci zdroje. Při této mezi je největší dosažitelný jas plně bílé barvy asi 32~\% podle odhadu nástroje ESPHome a 22,5~\% při odběru 60~mA na diodu.
+Světlo je určeno pro 185 adresovatelných LED, jejichž počet je v~konfiguraci nastavitelný. Jedna dioda WS2812B odebírá při plném jasu bílé barvy až 60~mA, zatímco při běžných animacích je odběr výrazně nižší a jako orientační hodnota se používá 20~mA~\cite{adafruit-neopixel}. Pro 185 diod to znamená odběr 11,1~A, respektive 3,7~A, tedy výkon 55,5~W, respektive 18,5~W při 5~V. Použitý zdroj má výkon 15~W (5~V, 3~A), takže nepokryje ani odběr při běžných animacích, natož plný odběr. Konektor USB-C bez protokolu USB Power Delivery přitom poskytuje nejvýše 5~V při 3~A~\cite{ti-usb-type-c}. Celkový proud je proto nutné omezit. Nástroj ESPHome k~tomu nabízí odhad odběru podle barev a jasu pixelů a omezení celkového proudu, při jehož překročení jsou hodnoty všech pixelů zmenšeny o~stejný poměr~\cite{esphome-light}. Mez byla nastavena na 2\,500~mA, čímž zůstává rezerva pro mikrokontrolér a toleranci zdroje. Při této mezi je největší dosažitelný jas plně bílé barvy asi 32~\% podle odhadu nástroje ESPHome a 22,5~\% při odběru 60~mA na diodu. Proudové špičky při zapnutí jsou tlumeny kondenzátory 470~\textmu F v~napájecích větvích, které však nezvětšují výkon zdroje, a omezení proudu ve firmwaru proto zůstává nutné.
 
 \subsubsection{Konfigurace firmwaru}
 \label{sec:svetlo-konfigurace}
@@ -159,6 +161,8 @@ Světlo je určeno pro 185 adresovatelných LED, jejichž počet je v~konfigurac
 Světlo je v~Matteru publikováno jako Extended Color Light s~identifikátorem typu zařízení 0x010D~\cite{espressif-arduino-matter-light}. K~ovládání slouží clustery On/Off (0x0006), Level Control (0x0008) a Color Control (0x0300)~\cite{csa-matter}. Zařízení pracuje jako plnohodnotné zařízení Thread (FTD) a v~síti vykonává roli směrovače~\cite{esphome-openthread}.
 
 Konfigurace je zapsána v~souboru YAML pro nástroj ESPHome s~externí komponentou \texttt{esphome-matter}~\cite{esphome-matter}. Počet diod (185) a mez proudu (2\,500~mA) jsou uloženy jako proměnné na začátku souboru, takže je lze změnit na jednom místě. Diody WS2812B jsou buzeny periferií RMT na vývodu \texttt{GPIO18} s~pořadím barev GRB, přechody mezi stavy trvají 250~ms. Parametry odhadu odběru, který nástroj ESPHome používá k~omezení celkového proudu~\cite{esphome-light}, jsou v~tabulce~\ref{tab:svetlo-odhad}.
+
+Omezení zmenšuje všechny hodnoty pixelů o~stejný poměr, takže při jasu 32~\% zbývá z~8bitového rozlišení jednoho kanálu jen asi 80 úrovní a věrnost barev i vyvážení bílé jsou horší než při plném rozlišení.
 
 \begin{table}[H]
 \centering
@@ -184,6 +188,7 @@ Při plném jasu bílé barvy odhad udává pro jednu diodu $16 + 11 + 15 + 0{,}
 \end{equation}
 tedy přibližně 32~\%, což odpovídá hodnotě uvedené v~předchozí kapitole. Při zjednodušeném odhadu 60~mA na diodu vychází $185 \cdot 60 = 11\,100\ \mathrm{mA}$ a omezení na přibližně 22,5~\%.
 Světlo je v~Matteru publikováno na endpointu 1 jako Extended Color Light. Na endpointu 2 je publikován odhadovaný odběr LED, který se počítá každých 10~s a je předáván přes cluster Flow Measurement. Pro takový údaj neexistuje v~komponentě specializovaný typ, a proto je cluster použit jen jako nosič hodnoty.
+
 Tlačítko BOOT (\texttt{GPIO9}) provede factory reset Matteru po podržení po dobu 3~s. Konfigurace dále obsahuje tlačítko pro restart, vypnuté tlačítko pro factory reset a textové čidlo s~párovacím kódem. Zařízení používá testovací identifikátory výrobce (0xFFF1) a produktu (0x8001). Ovládání světla v~Home Assistantu je na obr.~\ref{fig:svetlo-hass}.
 \begin{figure}[H]
 \centering
@@ -334,9 +339,7 @@ Testovací identifikátory výrobce a produktu (0xFFF1 a 0x8000) zůstaly
 zachovány, protože jsou svázány s~vestavěným testovacím certifikátem
 zařízení.
 
-\paragraph{Datový model.} Zařízení používá čtyři dynamické endpointy
-(tab.~\ref{tab:vypinac-endpointy}).
-
+\paragraph{Datový model.} Zařízení používá čtyři endpointy, z~toho tři dynamické (tab.~\ref{tab:vypinac-endpointy}).
 \begin{table}[H]
 \centering
 \small
@@ -556,12 +559,13 @@ Okamžik (UTC) & $U$ [V] & Stav nabití [\%] & Poznámka \\
 
 Zařízení běželo nepřetržitě na akumulátoru 400~mAh bez USB v~domácí síti Thread s~Home Assistantem při běžném používání obou tlačítek (tab.~\ref{tab:vypinac-test}). Po nahrání verze 1.1 v~režimu LIT bez konzole kleslo za 70~h napětí o~přibližně 6 až 8~mV, tedy asi 2,4~mV za den. V~této části vybíjecí křivky (tab.~\ref{tab:vypinac-krivka}) odpovídá 10~mV zhruba 1~\% kapacity, tedy 4~mAh, a pokles 7~mV za 70~h proto odpovídá úbytku přibližně 2,8~mAh. Průměrný odběr je tak řádově desítky mikroampér. Přesnější hodnotu nelze z~napětí určit, protože rozlišení a šum ADC jsou kolem $\pm 2$~mV a pokles může částečně vyvolat i relaxace článku po krátkém připojení USB. Při průměrném odběru 1~mA by naopak za stejnou dobu ubylo 70~mAh, tedy 17,5~\% kapacity.
 
-Po celou dobu od nahrání verze 1.1 nebyl v~Home Assistantu zaznamenán stav \texttt{unavailable} a tlačítka probouzela čip i po více než 16~h spánku. Jednorázový pokles na 3,942~V dne 29.\,11. v~15:18, po kterém se napětí o~15~minut později vrátilo na 4,036~V, odpovídá pravděpodobně úbytku napětí na vnitřním odporu článku při souběhu měření ADC s~vysíláním rádia. Měření nenahrazuje proudovou sondu, a výsledek je proto jen orientační. Z~odhadnutého průměrného odběru lze vypočítat teoretickou výdrž akumulátoru podle vztahu $T = C/I$, kde $C = 400\ \mathrm{mAh}$ je jmenovitá kapacita. Při odběru $40\ \mu\mathrm{A}$ vychází
+Po celou dobu od nahrání verze 1.1 nebyl v~Home Assistantu zaznamenán stav \texttt{unavailable} a tlačítka probouzela čip i po více než 16~h spánku. Jednorázový pokles na 3,942~V dne 29.~11. v~15:18, tedy v~úseku s~verzí 1.0, po kterém se napětí o~15 minut později vrátilo na 4,036~V, odpovídá pravděpodobně úbytku napětí na vnitřním odporu článku při souběhu měření ADC s~vysíláním rádia. Měření nenahrazuje proudovou sondu, a výsledek je proto jen orientační. Z~odhadnutého průměrného odběru lze vypočítat teoretickou výdrž akumulátoru podle vztahu $T = C/I$, kde $C = 400\ \mathrm{mAh}$ je jmenovitá kapacita. Při odběru $40\ \mu\mathrm{A}$ vychází
 \begin{equation}
   T = \frac{400\ \mathrm{mAh}}{0{,}04\ \mathrm{mA}} = 10\,000\ \mathrm{h} \approx 417\ \mathrm{dní},
 \end{equation}
 při odběru $100\ \mu\mathrm{A}$ je to $4\,000\ \mathrm{h}$, tedy přibližně 167~dní. Pro dřívější úsek s~verzí 1.0 s~odhadem 170 až $270\ \mu\mathrm{A}$ vychází výdrž přibližně 62 až 98~dní. Výpočet je jen orientační: nezahrnuje samovybíjení článku, nevyužitelnou část kapacity při napětí pod 3,3~V, vliv teploty ani energii spotřebovanou stisky tlačítek. Skutečná výdrž proto bude kratší, přesto lze usuzovat, že při odběru v~řádu desítek mikroampér vydrží vypínač na jedno nabití řádově měsíce.
 \section{Návrh schémat}
+\label{sec:navrh-schemat}
 \subsection{Návrh čidla teploty}
 \label{sec:schema-teplomer}
 
@@ -682,16 +686,7 @@ Piny 3 až 6 zásuvky J1 jsou nezapojeny. Ostatní vývody modulu XIAO kromě
 paralelně na modul a na LED pásek, takže proud pásku neprochází napájecími
 obvody modulu.
 
-Převodník úrovní z~tranzistoru BSS138 a dvou pull-up rezistorů má hradlo
-připojeno k~napětí 3,3~V, zdroj k~datovému vodiči na straně mikrokontroléru
-a kolektor (drain) k~datovému vodiči pásku. Pokud mikrokontrolér vysílá
-logickou nulu, je napětí hradlo--zdroj rovno 3,3~V, tranzistor vede a stahuje
-datový vodič pásku k~zemi. Při logické jedničce je tranzistor uzavřen a
-rezistor R2 vytahuje vodič pásku na 5~V, zatímco R1 drží stranu mikrokontroléru
-na 3,3~V. Díky tomu dosahuje datový vstup LED hodnoty požadované výrobcem
-(nejméně $0{,}7\,V_{DD}$)~\cite{worldsemi-ws2812b}. Kondenzátor C1 stabilizuje napětí
-5~V při skokových změnách odběru pásku~\cite{wled-wiring,adafruit-neopixel} a C2 stejné
-kapacity je zapojen ve větvi 3,3~V. [todo: doplnit zdroj k~zapojení převodníku úrovní s~BSS138]
+Převodník úrovní z~tranzistoru BSS138 a dvou pull-up rezistorů má hradlo (gate) připojeno k~napětí 3,3~V, zdroj (source) k~datovému vodiči na straně mikrokontroléru a odvod (drain) k~datovému vodiči pásku. Stejné uspořádání s~jedním tranzistorem MOSFET na vedení je popsáno pro obousměrný překlad úrovní na sběrnici I2C~\cite{nexperia-an10441}. Pokud mikrokontrolér vysílá logickou nulu, je napětí hradlo--zdroj rovno 3,3~V, tranzistor vede a stahuje datový vodič pásku k~zemi. Při logické jedničce je tranzistor uzavřen a rezistor R2 vytahuje vodič pásku na 5~V, zatímco R1 drží stranu mikrokontroléru na 3,3~V. Díky tomu dosahuje datový vstup LED hodnoty požadované výrobcem (nejméně $0{,}7\,V_{DD}$)~\cite{worldsemi-ws2812b}. Kondenzátor C1 stabilizuje napětí 5~V při skokových změnách odběru pásku~\cite{wled-wiring,adafruit-neopixel} a C2 stejné kapacity je zapojen ve větvi 3,3~V.
 
 \subsection{Návrh vypínače}
 Schéma vypínače (verze z~5.~11.~2026) obsahuje modul XIAO ESP32-C6, konektor
@@ -705,7 +700,7 @@ jsou uvedeny v~tabulce~\ref{tab:vypinac-piny}. Jednotlivé bloky mají tyto úko
   stisku je asi 33~\textmu A. Sériový rezistor 1~k$\Omega$ s~kondenzátorem
   100~nF tvoří filtr a omezuje špičky na vstupu,
   \item dělič 2$\times$1~M$\Omega$ s~kondenzátorem 100~nF zmenšuje napětí
-  baterie na polovinu a zároveň jeho odběr zůstává při 4,2~V pod 2,1~\textmu A,
+  baterie na polovinu a zároveň jeho odběr zůstává při 4,2~V nejvýše 2,1~\textmu A,
   \item propojka JP1 (uzavřená) trvale připojuje spodní větev děliče k~zemi,
   i~když jsou Q1 a R3 osazeny a \texttt{GPIO21} není ve firmwaru řízen.
   Rozpojení JP1 při vypnutém Q1 by mohlo přivést na vstup ADC až napětí baterie.
@@ -748,7 +743,7 @@ ochranný ani nabíjecí obvod.
 \section{Desky plošných spojů}
 \label{sec:dps}
 
-Pro všechna tři zařízení byly v~programu KiCad navrženy desky plošných spojů, jejichž zapojení je popsáno v~kap.~\ref{sec:schema-teplomer} a v~následujících kapitolách o~schématech. Přehled všech tří desek ve formě 3D renderu je na obr.~\ref{fig:dps-render}. Projekty KiCad jsou součástí elektronické přílohy.
+Pro všechna tři zařízení byly v~programu KiCad navrženy desky plošných spojů, jejichž zapojení je popsáno v~kap.~\ref{sec:navrh-schemat}.
 
 \begin{figure}[H]
 \centering

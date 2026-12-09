@@ -1,8 +1,6 @@
 \chapter{Obsah elektronické přílohy}
 
-Elektronická příloha obsahuje zdrojové texty práce, projekty hardwaru
-v~programu KiCad, konfigurace firmwaru zařízení a logy z~ladění. Aktuální
-verze všech souborů je dostupná také v~repozitáři na GitHubu:
+Elektronická příloha obsahuje zdrojové soubory firmwaru zařízení, schémata a výkresy desek plošných spojů ve formátu PDF, fotografie osazených desek a 3D render. Úplná verze projektu včetně zdrojových textů práce, projektů hardwaru v~programu KiCad a dat z~ladění je dostupná také v~repozitáři na GitHubu:
 
 \makeatletter
 \g@addto@macro\UrlBreaks{\do\_}
@@ -13,48 +11,35 @@ verze všech souborů je dostupná také v~repozitáři na GitHubu:
 
 \section*{Použité nástroje a verze}
 
-Hardware byl navržen v~programu KiCad ve verzi~10.0. Firmware čidla teploty
-a světla byl vytvořen v~nástroji ESPHome (verze 2026.11.1) s~externí komponentou
-\texttt{esphome-matter}~\cite{esphome-matter}, která do ESPHome přidává podporu
-protokolu Matter. Komponenta je postavena na sadě
-ESP-Matter~\cite{espressif-esp-matter} a podporuje pouze čipy ESP32
-s~frameworkem ESP-IDF, který ESPHome spravuje automaticky. Přenos dat
-v~síti Thread zajišťuje komponenta \texttt{openthread}
-nástroje ESPHome~\cite{esphome-openthread}. Použitá verze komponenty
-\texttt{esphome-matter} je dána stavem větve \texttt{main} repozitáře v~době překladu.
-% OVĚŘ verzi ESPHome příkazem: esphome version
-% DOPLŇ hash commitu repozitáře esphome-matter, ze kterého byl firmware přeložen.
+Hardware byl navržen v~programu KiCad ve verzi~10.0. Firmware čidla teploty a světla byl vytvořen v~nástroji ESPHome (verze 2026.11.2) s~externí komponentou \texttt{esphome-matter}~\cite{esphome-matter}, která do ESPHome přidává podporu protokolu Matter. Komponenta je postavena na sadě ESP-Matter~\cite{espressif-esp-matter} a podporuje pouze čipy ESP32 s~frameworkem ESP-IDF, který ESPHome spravuje automaticky. Přenos dat v~síti Thread zajišťuje komponenta \texttt{openthread} nástroje ESPHome~\cite{esphome-openthread}. Použitá verze komponenty \texttt{esphome-matter} odpovídá commitu \texttt{547dbf8} větve \texttt{main}.
 
 Firmware vypínače byl přeložen v~ESP-IDF v5.5.5 s~balíkem ESP-Matter
 (větev \texttt{release/v1.6}). Přehled všech verzí je v~tab.~\ref{tab:vypinac-verze}.
 Zařízení jsou zprovozněna z~konfiguračních souborů ve formátu YAML (čidlo
 teploty a světlo) a z~projektu ESP-IDF (vypínač). Čidlo teploty a světlo
 pracují jako plnohodnotná zařízení Thread (FTD), vypínač pracuje
-v~minimálním režimu (MTD). Podklady pro výrobu desek plošných spojů jsou
-součástí adresářů jednotlivých zařízení.
+v~minimálním režimu (MTD). Schémata a výkresy desek plošných spojů jsou přiloženy ve formátu PDF, projekty KiCad jsou dostupné v~repozitáři na GitHubu.
 
 \bigskip
 
 {\small
 \dirtree{%.
 .1 /\DTcomment{kořenový adresář přiloženého archivu}.
-.2 README.md\DTcomment{popis projektu a stav práce}.
-.2 osnova.txt\DTcomment{osnova práce}.
-.2 bap\_text\DTcomment{zdrojové soubory práce (\LaTeX)}.
-.3 sablona-prace.tex\DTcomment{hlavní soubor pro sazbu práce}.
-.3 nastaveni.tex\DTcomment{údaje o práci, abstrakt, klíčová slova}.
-.3 text\DTcomment{jednotlivé kapitoly a seznam literatury}.
-.3 obrazky\DTcomment{obrázky použité v~textu}.
-.2 pcb\_design\DTcomment{projekty KiCad}.
-.3 thread\_thermometer\DTcomment{čidlo teploty (schéma, DPS, výroba)}.
-.3 thread\_light\DTcomment{chytré světlo (schéma, DPS, výroba)}.
-.3 thread\_button\DTcomment{bateriový vypínač (schéma, DPS, výroba)}.
-.2 builds\DTcomment{firmware}.
-.3 final\_builds\DTcomment{výsledné konfigurace}.
-.4 chytre-tlacitko\DTcomment{vypínač (ESP-IDF, ESP-Matter)}.
-.4 sht40-teplomer.yaml\DTcomment{ESPHome: čidlo teploty}.
-.4 thread-light.yaml\DTcomment{ESPHome: chytré světlo}.
-.3 test\_builds\DTcomment{testovací konfigurace a binárka teploměru}.
-.3 logs\_for\_debuging\DTcomment{logy z~ladění, data a skripty porovnání čidel}.
+.2 chytre-tlacitko\DTcomment{vypínač (ESP-IDF, ESP-Matter)}.
+.3 main\DTcomment{zdrojové soubory firmwaru}.
+.4 app\_*.cpp, app\_*.h\DTcomment{moduly firmwaru (napájení, Matter, tlačítka, baterie, reset)}.
+.3 CMakeLists.txt\DTcomment{konfigurace sestavení}.
+.3 partitions.csv\DTcomment{rozdělení flash paměti}.
+.3 sdkconfig.defaults*\DTcomment{profily konfigurace (základní, LIT, měření, ladění)}.
+.2 sht40-teplomer.yaml\DTcomment{ESPHome: čidlo teploty}.
+.2 thread-light.yaml\DTcomment{ESPHome: chytré světlo}.
+.2 thread\_thermometer\_schema.pdf\DTcomment{schéma čidla teploty}.
+.2 thread\_thermometer\_dps.pdf\DTcomment{deska čidla teploty}.
+.2 thread\_light\_schema.pdf\DTcomment{schéma chytrého světla}.
+.2 thread\_light\_dps.pdf\DTcomment{deska chytrého světla}.
+.2 thread\_button\_schema.pdf\DTcomment{schéma vypínače}.
+.2 thread\_button\_dps.pdf\DTcomment{deska vypínače}.
+.2 render\_pcb.png\DTcomment{3D render všech desek}.
+.2 *\_pcb\_front.jpg, *\_pcb\_back.jpg\DTcomment{fotografie osazených desek}.
 }
 }
