@@ -2,7 +2,7 @@
 
 *Smart home components based on ESP32 using the Thread protocol*
 
-Bakalářská práce, VUT v Brně, FEKT, Ústav telekomunikací, 2026/2027.
+Semestrální práce (podklad pro navazující bakalářskou práci), VUT v Brně, FEKT, Ústav telekomunikací, 2026/2027.
 
 - **Autor:** David Šindelář
 - **Vedoucí:** doc. Ing. Ivo Lattenberg, Ph.D.
@@ -17,8 +17,8 @@ modulu Seeed Studio XIAO ESP32-C6.
 
 | Zařízení | Napájení | Role v Thread | Firmware |
 |---|---|---|---|
-| Čidlo teploty a vlhkosti (SHT40) | ze sítě | FTD (Router) | ESPHome + `esphome-matter` |
-| Chytré světlo (185× WS2812B) | ze sítě | FTD (Router) | ESPHome + `esphome-matter` |
+| Čidlo teploty a vlhkosti (SHT40) | ze sítě (USB) | FTD (Router) | ESPHome + `esphome-matter` |
+| Chytré světlo (185× WS2812B) | ze sítě (5 V) | FTD (Router) | ESPHome + `esphome-matter` |
 | Bateriový vypínač (2 tlačítka) | baterie 400 mAh | MTD / SED, Matter ICD | ESP-IDF + ESP-Matter |
 
 Vypínač je v ESP-IDF, protože komponenta `openthread` v ESPHome nepodporuje automatický light sleep.
@@ -28,9 +28,12 @@ Vypínač je v ESP-IDF, protože komponenta `openthread` v ESPHome nepodporuje a
 | Cesta | Obsah |
 |---|---|
 | `bap_text/` | text práce (LaTeX, šablona VUT), obrázky v `bap_text/obrazky/` |
+| `bap_text/obrazky/{teplomer,svetlo,tlacitko}/` | fotografie osazených desek (`pcb_front.jpg`, `pcb_back.jpg`) |
+| `bap_text/obrazky/render_pcb.png` | 3D render všech tří desek |
 | `pcb_design/thread_thermometer/` | KiCad: čidlo teploty |
 | `pcb_design/thread_light/thread_light/` | KiCad: chytré světlo |
 | `pcb_design/thread_button/thread_button/` | KiCad: bateriový vypínač |
+| `pcb_design/pcb_render.blend` | zdroj 3D renderu (Blender) |
 | `pcb_design/github_qr.*`, `pcb_design/qr_codes_for_pcb/` | QR kód repozitáře pro osazení na DPS |
 | `builds/final_builds/chytre-tlacitko/` | firmware vypínače (ESP-IDF, ESP-Matter) |
 | `builds/final_builds/sht40-teplomer.yaml` | ESPHome: čidlo teploty |
@@ -41,11 +44,11 @@ Vypínač je v ESP-IDF, protože komponenta `openthread` v ESPHome nepodporuje a
 
 ## Schémata a DPS
 
-| Zařízení | Schéma | Osazovací výkres | Výkres DPS | Projekt KiCad |
-|---|---|---|---|---|
-| Čidlo teploty | [PDF](pcb_design/thread_thermometer/schema_zapojeni.pdf) | [PDF](pcb_design/thread_thermometer/plots/esp_thread__Assembly.pdf) | [PDF](pcb_design/thread_thermometer/plots/thread_thermometer.pdf) | [složka](pcb_design/thread_thermometer) |
-| Chytré světlo | [PDF](pcb_design/thread_light/thread_light/schema_zapojeni.pdf) | [PDF](pcb_design/thread_light/thread_light/plots/chytre_svetlo__Assembly.pdf) | [PDF](pcb_design/thread_light/thread_light/plots/thread_light.pdf) | [složka](pcb_design/thread_light/thread_light) |
-| Bateriový vypínač | [PDF](pcb_design/thread_button/thread_button/schema_zapojeni.pdf) | [PDF](pcb_design/thread_button/thread_button/plots/thread_button__Assembly.pdf) | [PDF](pcb_design/thread_button/thread_button/plots/thread_button.pdf) | [složka](pcb_design/thread_button/thread_button) |
+| Zařízení | Schéma | Výkres DPS | Projekt KiCad |
+|---|---|---|---|
+| Čidlo teploty | [PDF](pcb_design/thread_thermometer/plots/thread_thermometer_schema.pdf) | [PDF](pcb_design/thread_thermometer/plots/thread_thermometer_dps.pdf) | [složka](pcb_design/thread_thermometer) |
+| Chytré světlo | [PDF](pcb_design/thread_light/thread_light/plots/thread_lights_schema.pdf) | [PDF](pcb_design/thread_light/thread_light/plots/thread_light_dps.pdf) | [složka](pcb_design/thread_light/thread_light) |
+| Bateriový vypínač | [PDF](pcb_design/thread_button/thread_button/plots/thread_button_schema.pdf) | [PDF](pcb_design/thread_button/thread_button/plots/thread_button_dps.pdf) | [složka](pcb_design/thread_button/thread_button) |
 
 Výrobní soubory (BOM, pozice součástek, netlist, vrtání) jsou ve složkách `production/` u každého projektu.
 
@@ -55,10 +58,10 @@ Výrobní soubory (BOM, pozice součástek, netlist, vrtání) jsou ve složkác
 |---|---|
 | Teoretická část | hotovo |
 | Porovnání čidel teploty a vlhkosti | hotovo |
-| Schéma a DPS (všechna tři zařízení) | hotovo, připraveno k odsouhlasení |
-| Firmware vypínače | funkční v Home Assistantu, měření odběru zbývá |
-| Firmware teploměru a světla | konfigurace v `builds/final_builds/` |
-| Text práce | rozpracováno (výsledky, návrh schémat) |
+| Schéma a DPS (všechna tři zařízení) | hotovo, desky vyrobeny a osazeny |
+| Firmware vypínače | funkční v Home Assistantu, přibližný odběr odhadnut z napětí baterie, měření odběru přístrojem zbývá |
+| Firmware teploměru a světla | funkční v Home Assistantu, konfigurace v `builds/final_builds/` |
+| Text práce | semestrální práce dokončena, navazuje bakalářská práce |
 
 ## Firmware vypínače
 
@@ -98,11 +101,12 @@ esphome run builds/final_builds/thread-light.yaml
 ```
 
 Používají externí komponentu `github://DavidvtWout/esphome-matter@main`.
-
+Ověřeno s ESPHome 2026.11.2 a komponentou `esphome-matter` v commitu `547dbf8`.
 
 ## Porovnání čidel
 
-Referenční čidlo je SHT40 (jen klidné minuty). Rozdíl je čidlo minus SHT40.
+Referenční čidlo je SHT40 (jen klidné minuty, definice v kap. 2.1.2 textu práce).
+Rozdíl je čidlo minus SHT40.
 
 **Teplota** (n = 3292)
 
