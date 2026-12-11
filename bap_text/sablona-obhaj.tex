@@ -86,123 +86,196 @@
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % 1. snímek s cíli (zadaním) práce
-\begin{frame} 
-	% nadpis snímku
-	\frametitle{Cíle práce}
-	\begin{itemize}
-			\item Nastudovat
-			\item Popsat
-				\begin{itemize}
-					\item nastudované
-				\end{itemize}
-			\item Implementovat
-				\begin{itemize}
-					\item nastudované
-					\item nové
-				\end{itemize}
-			\item Porovnat a vyhodnotit
-				\begin{itemize}
-						\item výsledky
-				\end{itemize}
-	\end{itemize}
+\begin{frame}
+  \frametitle{Cíle práce}
+  \begin{itemize}
+    \item Nastudovat standard Matter, síť Thread a podmínky provozu bateriových zařízení
+    \item Navrhnout tři zařízení s čipem ESP32-C6
+      \begin{itemize}
+        \item čidlo teploty a vlhkosti (síťové, směrovač)
+        \item chytré světlo (síťové, směrovač)
+        \item bateriový vypínač (spící koncové zařízení)
+      \end{itemize}
+    \item Navrhnout a vyrobit desky plošných spojů
+    \item Ověřit funkci v Home Assistantu
+  \end{itemize}
 \end{frame}
 
-
 %%%%%%%%%%%%%
-\begin{frame} 
-	\frametitle{Klíčové nástroje}
-
-	% prostředí 'alertblock', které slouží pro zdůraznění informace
-	\begin{alertblock}{Pro práci je klíčový Eulerův vzorec}
-		$$\eul^{\jmag x}=\cos x + \jmag\sin x$$
-	\end{alertblock}
-
-	\vspace{4ex}
-	Eulerova identita je speciálním případem tohoto vzorce, jestliže dosadíme $x=\uppi$\,:
-
-	% prostředí 'block', které slouží jako informativní
-	\begin{block}{Eulerova identita}
-		$$\eul^{\jmag \uppi}=\cos \uppi + \jmag\sin \uppi,$$\\
-		odkud vyplývá
-		$$\eul^{\jmag \uppi}+1=0.$$
-	\end{block}
-\end{frame} 
-
-
-%%%%%%%%%%%%%
-\begin{frame} 
-	\frametitle{Plošný spoj}
-	
-	\begin{columns}[T] 								% prostředí sloupce s umístěním nahoře
-		\begin{column}{0.4\textwidth}		% první sloupec
-			Obrázek znázorňuje model:\\[2ex]
-			%
-			\begin{itemize}
-				\item Deska
-				\item Součástky
-				\item Signály
-				\item Napájení
-			\end{itemize}
-		\end{column}
-		%
-		\begin{column}{0.6\textwidth}		% druhý sloupec
-			\begin{figure}%	
-				\centering
-				\vspace{1cm}	              % horizontální mezera
-				\includegraphics[width=0.8\columnwidth]{obrazky/soucastky}
-				%lze vložit popisek, ale povetšinou je to v prezentaci zbytečné
-				%\caption{Popisek obrázku}%
-				%\label{obr:ukazka}
-			\end{figure}
-		\end{column}
-	\end{columns}											% ukončení prostředí sloupce
+\begin{frame}
+  \frametitle{Matter přes Thread}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \begin{itemize}
+        \item IEEE 802.15.4: fyzická a MAC vrstva
+        \item Thread: síť IPv6 s mesh topologií
+        \item Matter: společný aplikační model zařízení
+        \item hraniční směrovač propojuje Thread s domácí sítí
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \begin{itemize}
+        \item FTD: plnohodnotné zařízení, může být směrovač
+        \item MTD: minimální zařízení, role SED
+        \item ICD: Matter režim pro bateriová zařízení
+        \item volba: modul XIAO ESP32-C6
+      \end{itemize}
+    \end{column}
+  \end{columns}
 \end{frame}
 
-
 %%%%%%%%%%%%%
-\begin{frame} 
-	\frametitle{Výsledky}
-	\vspace{1cm}
-	\begin{table}[]
-		\centering
-		\caption{Výsledky měření mobilních sítí}
-		\label{tab:tabulka}
-			\begin{tabular}{lcc}
-				\toprule
-					Technologie  & Rychlost stahování [kB/s] & Rychlost nahrávání [kB/s] \\
-				\midrule
-					GPRS (2,5G)	& 7,2 	& 3,6\\
-					UMTS 3G     & 48 		& 48\\
-					HSPA (3,5G)	&	1\,706	&	720\\
-					LTE (4G) 		& 40\,750 & 10\,750\\
-				\bottomrule                                       
-			\end{tabular}
-	\end{table}
+\begin{frame}
+  \frametitle{Tři zařízení}
+  \begin{table}
+    \centering
+    \small
+    \begin{tabular}{llll}
+      \toprule
+      Zařízení & Napájení & Role & Firmware \\
+      \midrule
+      Čidlo teploty & USB & FTD (směrovač) & ESPHome \\
+      Světlo (185 LED) & 5 V & FTD (směrovač) & ESPHome \\
+      Vypínač & Li-Po 400 mAh & MTD, SED, ICD & ESP-IDF \\
+      \bottomrule
+    \end{tabular}
+  \end{table}
+  \vspace{2ex}
+  Vypínač je v ESP-IDF, protože komponenta \texttt{openthread} v ESPHome nepodporuje automatický light sleep.
 \end{frame}
 
-
 %%%%%%%%%%%%%
-\begin{frame} 
-	\frametitle{Závěr}
-	\dots
+\begin{frame}
+  \frametitle{Porovnání čidel teploty}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \begin{itemize}
+        \item referenční čidlo SHT40
+        \item porovnána čidla SEN63C, DHT11, BMP180 a TIMMERFLOTTE
+        \item 3292 párových měření teploty, 2882 vlhkosti
+        \item střední rozdíl teploty od $-0{,}74$ do $0{,}19$~°C
+        \item vlhkost: SEN63C a TIMMERFLOTTE o 8,9 a 6,2~\%RH níže
+        \item zvoleno SHT40, nejvyšší přesnost podle datových listů
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \centering
+      \includegraphics[width=\columnwidth]{obrazky/teplomer/bland_altman_teplota_klid}
+    \end{column}
+  \end{columns}
 \end{frame}
 
+%%%%%%%%%%%%%
+\begin{frame}
+  \frametitle{Chytré světlo}
+  \begin{itemize}
+    \item 185 adresovatelných LED WS2812B, Matter typ Extended Color Light
+    \item převodník úrovní 3,3~V na 5~V s tranzistorem BSS138
+    \item zdroj 15~W nepokryje plný odběr, proud je omezen na 2500~mA
+    \item největší jas bílé barvy přibližně 32~\%
+  \end{itemize}
+  \vspace{1ex}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \centering
+      \includegraphics[height=0.35\textheight]{obrazky/svetlo/level_shifter}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \centering
+      \includegraphics[height=0.35\textheight]{obrazky/svetlo/pcb_front}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%%%%%%%%%%%%%
+\begin{frame}
+  \frametitle{Bateriový vypínač}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \begin{itemize}
+        \item dvě tlačítka, každé jako Generic Switch
+        \item probuzení z light sleepu na GPIO1 a GPIO2
+        \item filtr RC (1~k$\Omega$, 100~nF) a programové potlačení zákmitů 20~ms
+        \item měření napětí baterie děličem 2$\times$1~M$\Omega$
+        \item režim ICD s dlouhou dobou nečinnosti (LIT)
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \centering
+      \includegraphics[width=\columnwidth]{obrazky/tlacitko/debounce_tlacitka}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%%%%%%%%%%%%%
+\begin{frame}
+  \frametitle{Provozní test vypínače}
+  \begin{itemize}
+    \item 169~h na akumulátoru 400~mAh bez USB
+    \item po nahrání verze 1.1 klesl za 70~h úbytek napětí o 6 až 8~mV
+    \item odhad odběru řádově desítky $\mu$A, přístrojem neměřen
+    \item velikost firmwaru zmenšena o 176\,864~B, bez logů a konzole
+  \end{itemize}
+  \vspace{2ex}
+  \begin{alertblock}{Omezení}
+    Výdrž je odhad z napětí článku. Odběr se změří zdrojovým měřičem v bakalářské práci.
+  \end{alertblock}
+\end{frame}
+
+%%%%%%%%%%%%%
+\begin{frame}
+  \frametitle{Desky plošných spojů}
+  \centering
+  \includegraphics[width=0.75\textwidth]{obrazky/render_pcb}\\[1ex]
+  \small Zleva: čidlo teploty, světlo, vypínač. Návrh v KiCadu, desky vyrobeny a osazeny.
+\end{frame}
+
+%%%%%%%%%%%%%
+\begin{frame}
+  \frametitle{Home Assistant: čidlo teploty}
+  \centering
+  \includegraphics[width=0.9\textwidth,height=0.72\textheight,keepaspectratio]{obrazky/teplomer/hass_dukaz_teplomeru_neg_cut}
+\end{frame}
+
+%%%%%%%%%%%%%
+\begin{frame}
+  \frametitle{Home Assistant: chytré světlo}
+  \centering
+  \includegraphics[width=0.9\textwidth,height=0.72\textheight,keepaspectratio]{obrazky/svetlo/hass_dukaz_svetla_neg_cut}
+\end{frame}
+
+%%%%%%%%%%%%%
+\begin{frame}
+  \frametitle{Home Assistant: bateriový vypínač}
+  \centering
+  \includegraphics[width=0.9\textwidth,height=0.72\textheight,keepaspectratio]{obrazky/tlacitko/hass_dukaz_tlacitka_neg_cut}
+\end{frame}
+
+%%%%%%%%%%%%%
+\begin{frame}
+  \frametitle{Závěr}
+  \begin{itemize}
+    \item vznikla tři funkční zařízení s Matter přes Thread
+    \item desky plošných spojů navrženy, vyrobeny a osazeny
+    \item čidlo SHT40 zvoleno na základě porovnání s dalšími čidly
+    \item další krok: měření odběru vypínače, revize desek a teplotní oddělení čidla
+    \item možný přechod všech zařízení na ESP-IDF podle stavu komisionování v ESPHome
+  \end{itemize}
+\end{frame}
 
 % podekovani
-\begin{frame}[c] 
-% bez nadpisu snímku
-	\frametitle{\mbox{ }}
-	\begin{center}
-		{\Huge Děkuji za pozornost!}
-	\end{center}
+\begin{frame}[c]
+  \frametitle{\mbox{ }}
+  \begin{center}
+    {\Huge Děkuji za pozornost!}
+  \end{center}
 \end{frame}
 
 % otázky oponenta
-\frame{
-\frametitle{Otázky oponenta}
-	\emph{Jaká je souvislost Vašeho vzorce (1.2) s~Maxwellovými rovnicemi v~integrálním tvaru?}\\[2ex]
-	%
-	Již staří Římané\,\dots
-}
+%\frame{
+%  \frametitle{Otázky oponenta}
+%  \emph{[DOPLŇ znění otázky z posudku]}\\[2ex]
+%  [DOPLŇ stručnou odpověď]
+%}
 
 \end{document}

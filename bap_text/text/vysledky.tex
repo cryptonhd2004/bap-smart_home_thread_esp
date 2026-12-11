@@ -689,7 +689,7 @@ obvody modulu.
 Převodník úrovní z~tranzistoru BSS138 a dvou pull-up rezistorů má hradlo (gate) připojeno k~napětí 3,3~V, zdroj (source) k~datovému vodiči na straně mikrokontroléru a odvod (drain) k~datovému vodiči pásku. Stejné uspořádání s~jedním tranzistorem MOSFET na vedení je popsáno pro obousměrný překlad úrovní na sběrnici I2C~\cite{nexperia-an10441}. Pokud mikrokontrolér vysílá logickou nulu, je napětí hradlo--zdroj rovno 3,3~V, tranzistor vede a stahuje datový vodič pásku k~zemi. Při logické jedničce je tranzistor uzavřen a rezistor R2 vytahuje vodič pásku na 5~V, zatímco R1 drží stranu mikrokontroléru na 3,3~V. Díky tomu dosahuje datový vstup LED hodnoty požadované výrobcem (nejméně $0{,}7\,V_{DD}$)~\cite{worldsemi-ws2812b}. Kondenzátor C1 stabilizuje napětí 5~V při skokových změnách odběru pásku~\cite{wled-wiring,adafruit-neopixel} a C2 stejné kapacity je zapojen ve větvi 3,3~V.
 
 \subsection{Návrh vypínače}
-Schéma vypínače (verze z~5.~11.~2026) obsahuje modul XIAO ESP32-C6, konektor
+Schéma vypínače obsahuje modul XIAO ESP32-C6, konektor
 pro akumulátor a konektor na pájecí plošky BAT+ a BAT- modulu, dvě tlačítka SW1
 a SW2, dělič napětí baterie s~R1, R2 a C1 a spínání děliče tranzistorem Q1
 (BSS138) s~rezistorem R3 a pájecí propojkou JP1. Hodnoty a zapojení vývodů
